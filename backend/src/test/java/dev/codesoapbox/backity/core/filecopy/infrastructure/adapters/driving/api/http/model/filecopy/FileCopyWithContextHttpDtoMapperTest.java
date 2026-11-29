@@ -65,7 +65,7 @@ class FileCopyWithContextHttpDtoMapperTest {
                 ),
                 new BackupTargetInFileCopyContextHttpDto(
                         "Local folder",
-                        "LOCAL_FOLDER_STORAGE_SOLUTION"
+                        "LOCAL_FOLDER_STORAGE_CONNECTION"
                 ),
                 new ProgressHttpDto(
                         25,

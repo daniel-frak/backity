@@ -6,8 +6,7 @@ import {GOGAuthenticationClient} from './gOGAuthentication.service';
 import {GOGConfigurationClient} from './gOGConfiguration.service';
 import {GameContentDiscoveryClient} from './gameContentDiscovery.service';
 import {GamesClient} from './games.service';
-import {H2DatabaseClient} from './h2Database.service';
-import {StorageSolutionsClient} from './storageSolutions.service';
+import {StorageConnectionsClient} from './storageConnections.service';
 
 export * from './fileCopies.service';
 export * from './gOG.service';
@@ -15,6 +14,5 @@ export * from './gOGAuthentication.service';
 export * from './gOGConfiguration.service';
 export * from './gameContentDiscovery.service';
 export * from './games.service';
-export * from './h2Database.service';
-export * from './storageSolutions.service';
-export const APIS = [BackupTargetsClient, FileCopiesClient, GOGClient, GOGAuthenticationClient, GOGConfigurationClient, GameContentDiscoveryClient, GamesClient, H2DatabaseClient, StorageSolutionsClient];
+export * from './storageConnections.service';
+export const APIS = [BackupTargetsClient, FileCopiesClient, GOGClient, GOGAuthenticationClient, GOGConfigurationClient, GameContentDiscoveryClient, GamesClient, StorageConnectionsClient];

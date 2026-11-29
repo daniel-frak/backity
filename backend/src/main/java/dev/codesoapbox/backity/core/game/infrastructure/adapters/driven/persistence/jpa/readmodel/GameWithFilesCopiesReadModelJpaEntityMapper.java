@@ -6,14 +6,14 @@ import dev.codesoapbox.backity.core.game.application.readmodel.GameWithFileCopie
 import dev.codesoapbox.backity.core.game.application.readmodel.SourceFileReadModel;
 import dev.codesoapbox.backity.core.game.application.readmodel.SourceFileWithCopiesReadModel;
 import dev.codesoapbox.backity.core.sourcefile.domain.FileSize;
-import dev.codesoapbox.backity.core.storagesolution.infrastructure.adapters.driven.persistence.jpa.StorageSolutionValueObjectJpaDtoMapper;
+import dev.codesoapbox.backity.core.storageconnection.infrastructure.adapters.driven.persistence.jpa.StorageConnectionValueObjectJpaDtoMapper;
 import dev.codesoapbox.backity.shared.infrastructure.adapters.driven.persistence.jpa.SharedJpaDtoMapperConfig;
 import org.mapstruct.*;
 
 @Mapper(config = SharedJpaDtoMapperConfig.class,
         uses = {
                 FileCopyValueObjectJpaDtoMapper.class,
-                StorageSolutionValueObjectJpaDtoMapper.class
+                StorageConnectionValueObjectJpaDtoMapper.class
         })
 public abstract class GameWithFilesCopiesReadModelJpaEntityMapper {
 

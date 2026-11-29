@@ -1,7 +1,7 @@
 package dev.codesoapbox.backity.core.backup.application;
 
-import dev.codesoapbox.backity.core.storagesolution.domain.FilePath;
-import dev.codesoapbox.backity.core.storagesolution.domain.StorageSolutionId;
+import dev.codesoapbox.backity.core.storageconnection.domain.FilePath;
+import dev.codesoapbox.backity.core.storageconnection.domain.StorageConnectionId;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -13,8 +13,8 @@ class WriteDestinationTest {
 
     @Test
     void shouldCompareWriteDestinationsWithDifferentIdsAndPaths() {
-        var id1 = new StorageSolutionId("1");
-        var id2 = new StorageSolutionId("2");
+        var id1 = new StorageConnectionId("1");
+        var id2 = new StorageConnectionId("2");
         var filePath1 = new FilePath("testFilePath1");
         var filePath2 = new FilePath("testFilePath2");
 

@@ -6,6 +6,6 @@ import jakarta.validation.constraints.NotBlank;
 @Schema(name = "BackupTargetInFileCopyContext")
 public record BackupTargetInFileCopyContextHttpDto(
         @NotBlank String name,
-        @NotBlank String storageSolutionId
+        @NotBlank String storageConnectionId
 ) {
 }

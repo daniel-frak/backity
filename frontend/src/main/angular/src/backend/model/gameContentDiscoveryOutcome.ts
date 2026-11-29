@@ -11,7 +11,7 @@
 
 export const GameContentDiscoveryOutcome = {
     Success: 'SUCCESS',
-    Failed: 'FAILED'
+    Failed: 'FAILED',
 } as const;
 export type GameContentDiscoveryOutcome = typeof GameContentDiscoveryOutcome[keyof typeof GameContentDiscoveryOutcome];
 

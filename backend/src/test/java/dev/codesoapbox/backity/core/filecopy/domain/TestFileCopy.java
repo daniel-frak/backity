@@ -2,7 +2,7 @@ package dev.codesoapbox.backity.core.filecopy.domain;
 
 import dev.codesoapbox.backity.core.backuptarget.domain.BackupTargetId;
 import dev.codesoapbox.backity.core.sourcefile.domain.SourceFileId;
-import dev.codesoapbox.backity.core.storagesolution.domain.FilePath;
+import dev.codesoapbox.backity.core.storageconnection.domain.FilePath;
 
 import java.time.LocalDateTime;
 

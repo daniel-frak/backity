@@ -1,6 +1,6 @@
 package dev.codesoapbox.backity.core.backuptarget.domain;
 
-import dev.codesoapbox.backity.core.storagesolution.domain.StorageSolutionId;
+import dev.codesoapbox.backity.core.storageconnection.domain.StorageConnectionId;
 import lombok.*;
 
 import java.time.LocalDateTime;
@@ -19,7 +19,7 @@ public class BackupTarget {
     private final LocalDateTime dateModified; // Provided by DB
 
     @NonNull
-    private final StorageSolutionId storageSolutionId;
+    private final StorageConnectionId storageConnectionId;
 
     @NonNull
     @Setter
@@ -29,12 +29,12 @@ public class BackupTarget {
     private PathTemplate pathTemplate;
 
     public static BackupTarget create(
-            BackupTargetName name, StorageSolutionId storageSolutionId, PathTemplate pathTemplate) {
+            BackupTargetName name, StorageConnectionId storageConnectionId, PathTemplate pathTemplate) {
         return new BackupTarget(
                 BackupTargetId.newInstance(),
                 null,
                 null,
-                storageSolutionId,
+                storageConnectionId,
                 name,
                 pathTemplate
         );

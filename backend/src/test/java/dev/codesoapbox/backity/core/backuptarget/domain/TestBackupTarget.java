@@ -1,6 +1,6 @@
 package dev.codesoapbox.backity.core.backuptarget.domain;
 
-import dev.codesoapbox.backity.core.storagesolution.domain.StorageSolutionId;
+import dev.codesoapbox.backity.core.storageconnection.domain.StorageConnectionId;
 
 import java.time.LocalDateTime;
 
@@ -19,7 +19,7 @@ public class TestBackupTarget {
 
     private BackupTargetName name;
 
-    private StorageSolutionId storageSolutionId;
+    private StorageConnectionId storageConnectionId;
 
     @lombok.Builder.Default
     private PathTemplate pathTemplate = new PathTemplate("games/{GAME_PROVIDER_ID}/{GAME_TITLE}/{FILENAME}");
@@ -32,7 +32,7 @@ public class TestBackupTarget {
         return new Builder()
                 .withId(new BackupTargetId("eda52c13-ddf7-406f-97d9-d3ce2cab5a76"))
                 .withName(new BackupTargetName("Local folder"))
-                .withStorageSolutionId(new StorageSolutionId("LOCAL_FOLDER_STORAGE_SOLUTION"));
+                .withStorageConnectionId(new StorageConnectionId("LOCAL_FOLDER_STORAGE_CONNECTION"));
     }
 
     public static BackupTarget s3Bucket() {
@@ -44,14 +44,14 @@ public class TestBackupTarget {
         return localFolderBuilder()
                 .withId(new BackupTargetId("ac74de14-ee63-446d-b97d-d152ab846cad"))
                 .withName(new BackupTargetName("S3 bucket"))
-                .withStorageSolutionId(new StorageSolutionId("S3_STORAGE_SOLUTION"));
+                .withStorageConnectionId(new StorageConnectionId("S3_STORAGE_CONNECTION"));
     }
 
     public static class Builder {
 
         public BackupTarget build() {
             TestBackupTarget temp = internalBuild();
-            return new BackupTarget(temp.id, temp.dateCreated, temp.dateModified, temp.storageSolutionId, temp.name,
+            return new BackupTarget(temp.id, temp.dateCreated, temp.dateModified, temp.storageConnectionId, temp.name,
                     temp.pathTemplate);
         }
     }

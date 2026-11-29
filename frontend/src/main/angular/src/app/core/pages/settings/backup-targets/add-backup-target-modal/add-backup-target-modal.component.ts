@@ -14,7 +14,7 @@ import {SelectComponent} from "@app/shared/components/select/select.component";
 
 interface AddBackupTargetForm {
   name: FormControl<string>;
-  storageSolutionId: FormControl<string>;
+  storageConnectionId: FormControl<string>;
   pathTemplate: FormControl<string>;
 }
 
@@ -35,12 +35,12 @@ interface AddBackupTargetForm {
 export class AddBackupTargetModalComponent {
 
   isLoading = signal(false);
-  readonly storageSolutions = signal<string[]>(['LOCAL_FILE_SYSTEM', 'S3']);
+  readonly storageConnections = signal<string[]>(['LOCAL_FILE_SYSTEM', 'S3']);
 
   addBackupTargetForm: FormGroup<AddBackupTargetForm> = new FormGroup(
     {
       name: new FormControl('', {nonNullable: true, validators: [Validators.required]}),
-      storageSolutionId: new FormControl(this.storageSolutions()[0], {
+      storageConnectionId: new FormControl(this.storageConnections()[0], {
         nonNullable: true,
         validators: [Validators.required]
       }),
@@ -68,7 +68,7 @@ export class AddBackupTargetModalComponent {
     }
     this.backupTargetsClient.addBackupTarget({
       name: this.addBackupTargetForm.controls.name.value,
-      storageSolutionId: this.addBackupTargetForm.controls.storageSolutionId.value,
+      storageConnectionId: this.addBackupTargetForm.controls.storageConnectionId.value,
       pathTemplate: this.addBackupTargetForm.controls.pathTemplate.value
     })
       .pipe(finalize(() => this.isLoading.set(false)))

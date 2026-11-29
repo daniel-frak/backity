@@ -19,7 +19,7 @@ public class AddBackupTargetUseCase {
     private BackupTarget create(AddBackupTargetCommand command) {
         return BackupTarget.create(
                 command.name(),
-                command.storageSolutionId(),
+                command.storageConnectionId(),
                 command.pathTemplate()
         );
     }

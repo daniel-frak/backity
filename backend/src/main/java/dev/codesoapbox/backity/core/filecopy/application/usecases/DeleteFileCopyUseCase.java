@@ -6,9 +6,9 @@ import dev.codesoapbox.backity.core.filecopy.domain.FileCopy;
 import dev.codesoapbox.backity.core.filecopy.domain.FileCopyId;
 import dev.codesoapbox.backity.core.filecopy.domain.FileCopyRepository;
 import dev.codesoapbox.backity.core.filecopy.domain.exceptions.FileCopyNotBackedUpException;
-import dev.codesoapbox.backity.core.storagesolution.domain.FilePath;
-import dev.codesoapbox.backity.core.storagesolution.domain.StorageSolution;
-import dev.codesoapbox.backity.core.storagesolution.domain.StorageSolutionRepository;
+import dev.codesoapbox.backity.core.storageconnection.domain.FilePath;
+import dev.codesoapbox.backity.core.storageconnection.domain.StorageConnection;
+import dev.codesoapbox.backity.core.storageconnection.domain.StorageConnectionRepository;
 import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
@@ -16,7 +16,7 @@ public class DeleteFileCopyUseCase {
 
     private final FileCopyRepository fileCopyRepository;
     private final BackupTargetRepository backupTargetRepository;
-    private final StorageSolutionRepository storageSolutionRepository;
+    private final StorageConnectionRepository storageConnectionRepository;
 
     public void execute(FileCopyId fileCopyId) {
         FileCopy fileCopy = fileCopyRepository.getById(fileCopyId);
@@ -31,12 +31,12 @@ public class DeleteFileCopyUseCase {
 
     private void deleteFileCopy(FileCopy fileCopy) {
         FilePath filePath = fileCopy.getFilePath();
-        StorageSolution storageSolution = getStorageSolution(fileCopy);
-        storageSolution.deleteIfExists(filePath);
+        StorageConnection storageConnection = getStorageConnection(fileCopy);
+        storageConnection.deleteIfExists(filePath);
     }
 
-    private StorageSolution getStorageSolution(FileCopy fileCopy) {
+    private StorageConnection getStorageConnection(FileCopy fileCopy) {
         BackupTarget backupTarget = backupTargetRepository.getById(fileCopy.getNaturalId().backupTargetId());
-        return storageSolutionRepository.getById(backupTarget.getStorageSolutionId());
+        return storageConnectionRepository.getById(backupTarget.getStorageConnectionId());
     }
 }

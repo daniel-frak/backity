@@ -1,6 +1,6 @@
 package dev.codesoapbox.backity.core.filecopy.application.usecases;
 
-import dev.codesoapbox.backity.core.backup.application.StorageSolutionWriteService;
+import dev.codesoapbox.backity.core.backup.application.StorageConnectionWriteService;
 import dev.codesoapbox.backity.core.backup.application.WriteDestination;
 import dev.codesoapbox.backity.core.backuptarget.domain.BackupTarget;
 import dev.codesoapbox.backity.core.backuptarget.domain.BackupTargetRepository;
@@ -9,7 +9,7 @@ import dev.codesoapbox.backity.core.filecopy.domain.FileCopy;
 import dev.codesoapbox.backity.core.filecopy.domain.FileCopyRepository;
 import dev.codesoapbox.backity.core.filecopy.domain.FileCopyStatus;
 import dev.codesoapbox.backity.core.filecopy.domain.TestFileCopy;
-import dev.codesoapbox.backity.core.storagesolution.domain.FilePath;
+import dev.codesoapbox.backity.core.storageconnection.domain.FilePath;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -32,11 +32,11 @@ class CancelFileCopyUseCaseTest {
     private BackupTargetRepository backupTargetRepository;
 
     @Mock
-    private StorageSolutionWriteService storageSolutionWriteService;
+    private StorageConnectionWriteService storageConnectionWriteService;
 
     @BeforeEach
     void setUp() {
-        useCase = new CancelFileCopyUseCase(fileCopyRepository, backupTargetRepository, storageSolutionWriteService);
+        useCase = new CancelFileCopyUseCase(fileCopyRepository, backupTargetRepository, storageConnectionWriteService);
     }
 
     @Test
@@ -44,7 +44,7 @@ class CancelFileCopyUseCaseTest {
         FileCopy fileCopy = trackedFileCopyExists();
 
         useCase.execute(fileCopy.getId());
-        verifyNoMoreInteractions(fileCopyRepository, storageSolutionWriteService);
+        verifyNoMoreInteractions(fileCopyRepository, storageConnectionWriteService);
     }
 
     private FileCopy trackedFileCopyExists() {
@@ -60,7 +60,7 @@ class CancelFileCopyUseCaseTest {
 
         FileCopy savedFileCopy = getSavedFileCopy();
         assertThat(savedFileCopy.getStatus()).isEqualTo(FileCopyStatus.TRACKED);
-        verifyNoInteractions(storageSolutionWriteService);
+        verifyNoInteractions(storageConnectionWriteService);
     }
 
     private FileCopy enqueuedFileCopyExists() {
@@ -88,8 +88,8 @@ class CancelFileCopyUseCaseTest {
 
         useCase.execute(fileCopy.getId());
 
-        var expectedWriteDestination = new WriteDestination(backupTarget.getStorageSolutionId(), filePath);
-        verify(storageSolutionWriteService).cancelWrite(expectedWriteDestination);
+        var expectedWriteDestination = new WriteDestination(backupTarget.getStorageConnectionId(), filePath);
+        verify(storageConnectionWriteService).cancelWrite(expectedWriteDestination);
         verifyNoMoreInteractions(fileCopyRepository);
     }
 

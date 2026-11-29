@@ -2,8 +2,8 @@ package dev.codesoapbox.backity.core.backup.application;
 
 import dev.codesoapbox.backity.core.backup.application.exceptions.FileWriteWasCanceledException;
 import dev.codesoapbox.backity.core.backup.application.writeprogress.OutputStreamProgressTracker;
-import dev.codesoapbox.backity.core.storagesolution.domain.FilePath;
-import dev.codesoapbox.backity.core.storagesolution.domain.StorageSolution;
+import dev.codesoapbox.backity.core.storageconnection.domain.FilePath;
+import dev.codesoapbox.backity.core.storageconnection.domain.StorageConnection;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.SneakyThrows;
@@ -32,27 +32,27 @@ class FakeTrackableFileStream implements TrackableFileStream {
 
     @SneakyThrows
     @Override
-    public void writeToStorageSolution(
-            StorageSolution storageSolution, FilePath filePath, Flux<Boolean> cancelTrigger) {
+    public void writeToStorageConnection(
+            StorageConnection storageConnection, FilePath filePath, Flux<Boolean> cancelTrigger) {
         Mono<Boolean> writeWasCancelledMono = Mono.firstWithSignal(
                 cancelTrigger.next().thenReturn(true),
                 Mono.defer(() -> {
-                    writeToDisk(storageSolution, filePath);
+                    writeToDisk(storageConnection, filePath);
                     return Mono.just(false);
                 })
         );
         boolean writeWasCancelled = Boolean.TRUE.equals(writeWasCancelledMono.block());
         if (writeWasCancelled) {
-            throw new FileWriteWasCanceledException(filePath, storageSolution);
+            throw new FileWriteWasCanceledException(filePath, storageConnection);
         }
     }
 
     @SneakyThrows
-    private void writeToDisk(StorageSolution storageSolution, FilePath filePath) {
+    private void writeToDisk(StorageConnection storageConnection, FilePath filePath) {
         if (triggerOnWrite != null) {
             triggerOnWrite.run();
         }
-        storageSolution.getOutputStream(filePath)
+        storageConnection.getOutputStream(filePath)
                 .write(data.getBytes());
     }
 

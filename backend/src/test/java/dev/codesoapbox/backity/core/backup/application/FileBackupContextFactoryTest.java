@@ -4,8 +4,8 @@ import dev.codesoapbox.backity.core.backuptarget.domain.BackupTarget;
 import dev.codesoapbox.backity.core.backuptarget.domain.BackupTargetRepository;
 import dev.codesoapbox.backity.core.sourcefile.domain.SourceFile;
 import dev.codesoapbox.backity.core.sourcefile.domain.SourceFileRepository;
-import dev.codesoapbox.backity.core.storagesolution.domain.StorageSolution;
-import dev.codesoapbox.backity.core.storagesolution.domain.StorageSolutionRepository;
+import dev.codesoapbox.backity.core.storageconnection.domain.StorageConnection;
+import dev.codesoapbox.backity.core.storageconnection.domain.StorageConnectionRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -27,12 +27,12 @@ class FileBackupContextFactoryTest {
     private BackupTargetRepository backupTargetRepository;
 
     @Mock
-    private StorageSolutionRepository storageSolutionRepository;
+    private StorageConnectionRepository storageConnectionRepository;
 
     @BeforeEach
     void setUp() {
         fileBackupContextFactory = new FileBackupContextFactory(
-                sourceFileRepository, backupTargetRepository, storageSolutionRepository);
+                sourceFileRepository, backupTargetRepository, storageConnectionRepository);
     }
 
     @Test
@@ -40,7 +40,7 @@ class FileBackupContextFactoryTest {
         FileBackupContext expectedResult = TestFileBackupContext.enqueuedLocalGog();
         exists(expectedResult.sourceFile());
         exists(expectedResult.backupTarget());
-        exists(expectedResult.storageSolution());
+        exists(expectedResult.storageConnection());
 
         FileBackupContext result = fileBackupContextFactory.create(expectedResult.fileCopy());
 
@@ -58,8 +58,8 @@ class FileBackupContextFactoryTest {
                 .thenReturn(backupTarget);
     }
 
-    private void exists(StorageSolution storageSolution) {
-        when(storageSolutionRepository.getById(storageSolution.getId()))
-                .thenReturn(storageSolution);
+    private void exists(StorageConnection storageConnection) {
+        when(storageConnectionRepository.getById(storageConnection.getId()))
+                .thenReturn(storageConnection);
     }
 }

@@ -6,9 +6,9 @@ import {
   FileCopyStatus,
   FileCopyStatusChangedEvent,
   FileCopyWithContext,
-  StorageSolutionsClient,
-  StorageSolutionStatus,
-  StorageSolutionStatusesResponse
+  StorageConnectionsClient,
+  StorageConnectionStatus,
+  StorageConnectionStatusesResponse
 } from "@backend";
 import {firstValueFrom} from "rxjs";
 import {NotificationService} from "@app/shared/services/notification/notification.service";
@@ -21,8 +21,8 @@ import {DatePipe} from "@angular/common";
 import {IconItemComponent} from "@app/shared/components/icon-item/icon-item.component";
 import {NamedValueComponent} from "@app/shared/components/named-value/named-value.component";
 import {
-  StorageSolutionStatusBadgeComponent
-} from "@app/core/components/storage-solution-status-badge/storage-solution-status-badge.component";
+  StorageConnectionStatusBadgeComponent
+} from "@app/core/components/storage-connection-status-badge/storage-connection-status-badge.component";
 import {
   FileCopyStatusBadgeComponent
 } from "@app/core/components/file-copy-status-badge/file-copy-status-badge.component";
@@ -48,7 +48,7 @@ import {MessageService} from "@app/shared/backend/services/message.service";
     PaginationComponent,
     IconItemComponent,
     NamedValueComponent,
-    StorageSolutionStatusBadgeComponent,
+    StorageConnectionStatusBadgeComponent,
     FileCopyStatusBadgeComponent,
     SourceFileVersionBadgeComponent,
     ProgressBarComponent,
@@ -67,11 +67,11 @@ export class QueueComponent implements OnInit {
     signal<Page<FileCopyWithContext> | undefined>(undefined);
   pageNumber = signal(1);
   pageSize = signal(3);
-  storageSolutionStatusesById =
-    signal<Map<string, StorageSolutionStatus>>(new Map());
+  storageConnectionStatusesById =
+    signal<Map<string, StorageConnectionStatus>>(new Map());
 
   constructor(private readonly fileCopiesClient: FileCopiesClient,
-              private readonly storageSolutionsClient: StorageSolutionsClient,
+              private readonly storageConnectionsClient: StorageConnectionsClient,
               private readonly messageService: MessageService,
               private readonly notificationService: NotificationService) {
     this.messageService.watch<FileCopyStatusChangedEvent>(FileBackupMessageTopics.TopicBackupsStatusChanged)
@@ -95,17 +95,17 @@ export class QueueComponent implements OnInit {
     }
     this.fileCopiesAreLoading.set(true);
     try {
-      const [fileCopyWithContextPage, storageSolutionStatusesResponse]:
-        [Page<FileCopyWithContext>, StorageSolutionStatusesResponse] = await Promise.all([
+      const [fileCopyWithContextPage, storageConnectionStatusesResponse]:
+        [Page<FileCopyWithContext>, StorageConnectionStatusesResponse] = await Promise.all([
         firstValueFrom(this.fileCopiesClient.getFileCopyQueue({
           page: this.pageNumber() - 1,
           size: this.pageSize()
         })),
-        firstValueFrom(this.storageSolutionsClient.getStorageSolutionStatuses())
+        firstValueFrom(this.storageConnectionsClient.getStorageConnectionStatuses())
       ]);
       this.fileCopyWithContextPage.set(fileCopyWithContextPage);
-      this.storageSolutionStatusesById.set(new Map<string, StorageSolutionStatus>(
-        Object.entries(storageSolutionStatusesResponse.statuses)));
+      this.storageConnectionStatusesById.set(new Map<string, StorageConnectionStatus>(
+        Object.entries(storageConnectionStatusesResponse.statuses)));
     } catch (error) {
       this.notificationService.showFailure('Error fetching enqueued files', error);
     } finally {
@@ -129,8 +129,8 @@ export class QueueComponent implements OnInit {
     }
   }
 
-  getStorageSolutionStatus(storageSolutionId: string): StorageSolutionStatus | undefined {
-    return this.storageSolutionStatusesById().get(storageSolutionId);
+  getStorageConnectionStatus(storageConnectionId: string): StorageConnectionStatus | undefined {
+    return this.storageConnectionStatusesById().get(storageConnectionId);
   }
 
   onReplicationProgressChanged(event: FileCopyReplicationProgressUpdatedEvent) {

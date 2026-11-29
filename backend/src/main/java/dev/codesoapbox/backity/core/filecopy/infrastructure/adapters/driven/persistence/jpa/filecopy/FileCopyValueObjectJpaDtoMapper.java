@@ -2,7 +2,7 @@ package dev.codesoapbox.backity.core.filecopy.infrastructure.adapters.driven.per
 
 import dev.codesoapbox.backity.core.filecopy.domain.FileCopyFailureReason;
 import dev.codesoapbox.backity.core.filecopy.domain.FileCopyId;
-import dev.codesoapbox.backity.core.storagesolution.domain.FilePath;
+import dev.codesoapbox.backity.core.storageconnection.domain.FilePath;
 
 import java.util.UUID;
 

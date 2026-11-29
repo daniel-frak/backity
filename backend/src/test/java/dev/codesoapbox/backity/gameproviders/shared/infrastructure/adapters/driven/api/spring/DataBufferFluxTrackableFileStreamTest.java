@@ -3,10 +3,10 @@ package dev.codesoapbox.backity.gameproviders.shared.infrastructure.adapters.dri
 import dev.codesoapbox.backity.core.backup.application.WriteDestination;
 import dev.codesoapbox.backity.core.backup.application.exceptions.ConcurrentFileWriteException;
 import dev.codesoapbox.backity.core.backup.application.exceptions.FileWriteWasCanceledException;
-import dev.codesoapbox.backity.core.backup.application.exceptions.StorageSolutionWriteFailedException;
+import dev.codesoapbox.backity.core.backup.application.exceptions.StorageConnectionWriteFailedException;
 import dev.codesoapbox.backity.core.backup.application.writeprogress.OutputStreamProgressTracker;
-import dev.codesoapbox.backity.core.storagesolution.domain.FakeUnixStorageSolution;
-import dev.codesoapbox.backity.core.storagesolution.domain.FilePath;
+import dev.codesoapbox.backity.core.storageconnection.domain.FakeUnixStorageConnection;
+import dev.codesoapbox.backity.core.storageconnection.domain.FilePath;
 import dev.codesoapbox.backity.gameproviders.gog.infrastructure.adapters.driven.api.embed.testing.TestDataBufferFlux;
 import dev.codesoapbox.backity.gameproviders.gog.infrastructure.adapters.driven.api.embed.testing.TestFlux;
 import dev.codesoapbox.backity.shared.application.progress.ProgressInfo;
@@ -52,12 +52,12 @@ class DataBufferFluxTrackableFileStreamTest {
     private static final Flux<Boolean> NEVER_CANCEL = Flux.never();
 
     private Clock clock;
-    private FakeUnixStorageSolution storage;
+    private FakeUnixStorageConnection storage;
 
     @BeforeEach
     void setUp() {
         clock = FakeClock.atEpochUtc();
-        storage = new FakeUnixStorageSolution();
+        storage = new FakeUnixStorageConnection();
     }
 
     @SuppressWarnings("SameParameterValue")
@@ -129,7 +129,7 @@ class DataBufferFluxTrackableFileStreamTest {
     }
 
     @Nested
-    class WriteToStorageSolution {
+    class WriteToStorageConnection {
 
         @Nested
         class Succeeding {
@@ -142,7 +142,7 @@ class DataBufferFluxTrackableFileStreamTest {
                         dataBufferFlux, progress, NEVER_RETRY, NO_RETRY_BACKOFF);
                 storage.createFile(A_FILE_PATH);
 
-                fileStream.writeToStorageSolution(storage, A_FILE_PATH, NEVER_CANCEL);
+                fileStream.writeToStorageConnection(storage, A_FILE_PATH, NEVER_CANCEL);
 
                 assertThat(storage.getFileContent(A_FILE_PATH)).isEqualTo(dataBufferFlux.data());
             }
@@ -154,7 +154,7 @@ class DataBufferFluxTrackableFileStreamTest {
                 var fileStream = new DataBufferFluxTrackableFileStream(
                         dataBufferFlux, progress, NEVER_RETRY, NO_RETRY_BACKOFF);
 
-                fileStream.writeToStorageSolution(storage, A_FILE_PATH, NEVER_CANCEL);
+                fileStream.writeToStorageConnection(storage, A_FILE_PATH, NEVER_CANCEL);
 
                 assertThatFileWasSuccessfullyWrittenToDisk(dataBufferFlux);
                 assertThat(storage.allOutputStreamsWereClosed()).isTrue();
@@ -169,7 +169,7 @@ class DataBufferFluxTrackableFileStreamTest {
                 var fileStream = new DataBufferFluxTrackableFileStream(
                         dataBufferFlux, progressTracker, NEVER_RETRY, NO_RETRY_BACKOFF);
 
-                fileStream.writeToStorageSolution(storage, A_FILE_PATH, NEVER_CANCEL);
+                fileStream.writeToStorageConnection(storage, A_FILE_PATH, NEVER_CANCEL);
 
                 assertThat(progressTracker.getContentLengthBytes()).isEqualTo(dataBufferFlux.data().length());
                 assertThat(progressTracker.getWrittenBytesLength()).isEqualTo(dataBufferFlux.data().length());
@@ -217,7 +217,7 @@ class DataBufferFluxTrackableFileStreamTest {
                 var fileStream =
                         new DataBufferFluxTrackableFileStream(dataBufferFlux, progress, NEVER_RETRY, NO_RETRY_BACKOFF);
 
-                assertThatThrownBy(() -> fileStream.writeToStorageSolution(storage, A_FILE_PATH, cancelFlux))
+                assertThatThrownBy(() -> fileStream.writeToStorageConnection(storage, A_FILE_PATH, cancelFlux))
                         .isInstanceOf(FileWriteWasCanceledException.class)
                         .hasMessageContaining(A_FILE_PATH.toString());
                 assertThat(storage.allOutputStreamsWereClosed()).isTrue();
@@ -247,7 +247,7 @@ class DataBufferFluxTrackableFileStreamTest {
                 var fileStream = new DataBufferFluxTrackableFileStream(
                         dataBufferFlux, progress, RecoverableExceptions.ALL.size(), NO_RETRY_BACKOFF);
 
-                fileStream.writeToStorageSolution(storage, A_FILE_PATH, NEVER_CANCEL);
+                fileStream.writeToStorageConnection(storage, A_FILE_PATH, NEVER_CANCEL);
 
                 assertThat(dataBufferFlux.writeAttempts()).isEqualTo(2);
                 assertThatFileWasSuccessfullyWrittenToDisk(dataBufferFlux);
@@ -262,8 +262,8 @@ class DataBufferFluxTrackableFileStreamTest {
                 var fileStream = new DataBufferFluxTrackableFileStream(
                         dataBufferFlux, progress, NEVER_RETRY, NO_RETRY_BACKOFF);
 
-                assertThatThrownBy(() -> fileStream.writeToStorageSolution(storage, A_FILE_PATH, NEVER_CANCEL))
-                        .isInstanceOf(StorageSolutionWriteFailedException.class);
+                assertThatThrownBy(() -> fileStream.writeToStorageConnection(storage, A_FILE_PATH, NEVER_CANCEL))
+                        .isInstanceOf(StorageConnectionWriteFailedException.class);
                 assertThat(dataBufferFlux.writeAttempts()).isOne();
                 assertThat(storage.allOutputStreamsWereClosed()).isTrue();
             }
@@ -282,8 +282,8 @@ class DataBufferFluxTrackableFileStreamTest {
                 var fileStream = new DataBufferFluxTrackableFileStream(
                         dataBufferFlux, progress, maxRetryAttempts, NO_RETRY_BACKOFF);
 
-                assertThatThrownBy(() -> fileStream.writeToStorageSolution(storage, A_FILE_PATH, NEVER_CANCEL))
-                        .isInstanceOf(StorageSolutionWriteFailedException.class);
+                assertThatThrownBy(() -> fileStream.writeToStorageConnection(storage, A_FILE_PATH, NEVER_CANCEL))
+                        .isInstanceOf(StorageConnectionWriteFailedException.class);
                 assertThat(dataBufferFlux.writeAttempts())
                         .isEqualTo(maxRetryAttempts + 1);
             }
@@ -301,7 +301,7 @@ class DataBufferFluxTrackableFileStreamTest {
                 var writeDestination = new WriteDestination(storage.getId(), A_FILE_PATH);
                 storage.setShouldThrowOnFileDeletion(new ConcurrentFileWriteException(writeDestination));
 
-                assertThatThrownBy(() -> fileStream.writeToStorageSolution(storage, A_FILE_PATH, NEVER_CANCEL))
+                assertThatThrownBy(() -> fileStream.writeToStorageConnection(storage, A_FILE_PATH, NEVER_CANCEL))
                         .isInstanceOf(ConcurrentFileWriteException.class);
                 assertThat(storage.allOutputStreamsWereClosed()).isTrue();
             }
@@ -316,21 +316,21 @@ class DataBufferFluxTrackableFileStreamTest {
                         Arguments.of(
                                 "retries exceeded for recoverable exception thrown during write",
                                 TestDataBufferFlux.immediatelyFailing(RecoverableExceptions.anyException()),
-                                (Consumer<FakeUnixStorageSolution>) _ -> {
+                                (Consumer<FakeUnixStorageConnection>) _ -> {
                                     // Do nothing
                                 }
                         ),
                         Arguments.of(
                                 "non-recoverable exception thrown during write",
                                 TestDataBufferFlux.immediatelyFailing(new TestException()),
-                                (Consumer<FakeUnixStorageSolution>) _ -> {
+                                (Consumer<FakeUnixStorageConnection>) _ -> {
                                     // Do nothing
                                 }
                         ),
                         Arguments.of(
                                 "file deletion throws exception",
                                 TestDataBufferFlux.immediatelyFailing(new TestException()),
-                                (Consumer<FakeUnixStorageSolution>) storage -> {
+                                (Consumer<FakeUnixStorageConnection>) storage -> {
                                     var testException = new TestException();
                                     storage.setShouldThrowOnFileDeletion(testException);
                                 }
@@ -338,7 +338,7 @@ class DataBufferFluxTrackableFileStreamTest {
                         Arguments.of(
                                 "OutputStream retrieval throws exception",
                                 TestDataBufferFlux.immediatelyFailing(new TestException()),
-                                (Consumer<FakeUnixStorageSolution>) storage -> {
+                                (Consumer<FakeUnixStorageConnection>) storage -> {
                                     var testException = new TestException();
                                     storage.setShouldThrowOnGetOutputStream(testException);
                                 }
@@ -349,14 +349,17 @@ class DataBufferFluxTrackableFileStreamTest {
             @ParameterizedTest(name = "should wrap exception given {0}")
             @MethodSource("wrappingScenarios")
             void shouldWrapExceptions(
-                    String label, TestFlux<DataBuffer> dataBufferFlux, Consumer<FakeUnixStorageSolution> storageSetup) {
+                    String label,
+                    TestFlux<DataBuffer> dataBufferFlux,
+                    Consumer<FakeUnixStorageConnection> storageSetup
+            ) {
                 storageSetup.accept(storage);
                 OutputStreamProgressTracker progress = initializedOutputStreamProgressTrackerFor(dataBufferFlux.data());
                 var fileStream = new DataBufferFluxTrackableFileStream(
                         dataBufferFlux, progress, NEVER_RETRY, NO_RETRY_BACKOFF);
 
-                assertThatThrownBy(() -> fileStream.writeToStorageSolution(storage, A_FILE_PATH, NEVER_CANCEL))
-                        .isInstanceOf(StorageSolutionWriteFailedException.class)
+                assertThatThrownBy(() -> fileStream.writeToStorageConnection(storage, A_FILE_PATH, NEVER_CANCEL))
+                        .isInstanceOf(StorageConnectionWriteFailedException.class)
                         .hasMessage("Failed to write file '" + A_FILE_PATH + "' to " + storage.getId());
                 assertThat(storage.allOutputStreamsWereClosed()).isTrue();
             }

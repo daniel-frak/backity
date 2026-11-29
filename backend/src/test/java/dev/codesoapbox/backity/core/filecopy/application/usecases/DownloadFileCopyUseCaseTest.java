@@ -9,9 +9,9 @@ import dev.codesoapbox.backity.core.filecopy.domain.FileCopyNaturalId;
 import dev.codesoapbox.backity.core.filecopy.domain.FileCopyRepository;
 import dev.codesoapbox.backity.core.filecopy.domain.TestFileCopy;
 import dev.codesoapbox.backity.core.sourcefile.domain.SourceFileId;
-import dev.codesoapbox.backity.core.storagesolution.domain.FileResource;
-import dev.codesoapbox.backity.core.storagesolution.domain.StorageSolution;
-import dev.codesoapbox.backity.core.storagesolution.domain.StorageSolutionRepository;
+import dev.codesoapbox.backity.core.storageconnection.domain.FileResource;
+import dev.codesoapbox.backity.core.storageconnection.domain.StorageConnection;
+import dev.codesoapbox.backity.core.storageconnection.domain.StorageConnectionRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -35,14 +35,14 @@ class DownloadFileCopyUseCaseTest {
     private BackupTargetRepository backupTargetRepository;
 
     @Mock
-    private StorageSolutionRepository storageSolutionRepository;
+    private StorageConnectionRepository storageConnectionRepository;
 
     private DownloadFileCopyUseCase downloadFileCopyUseCase;
 
     @BeforeEach
     void setUp() {
         downloadFileCopyUseCase = new DownloadFileCopyUseCase(
-                fileCopyRepository, backupTargetRepository, storageSolutionRepository);
+                fileCopyRepository, backupTargetRepository, storageConnectionRepository);
     }
 
     @Test
@@ -52,10 +52,10 @@ class DownloadFileCopyUseCaseTest {
                 .naturalId(aFileCopyNaturalId(backupTarget.getId()))
                 .build();
         FileResource fileResource = aFileResource();
-        StorageSolution storageSolution = aStorageSolution(backupTarget, fileCopy, fileResource);
+        StorageConnection storageConnection = aStorageConnection(backupTarget, fileCopy, fileResource);
         exists(fileCopy);
         exists(backupTarget);
-        exists(storageSolution);
+        exists(storageConnection);
 
         FileResource result = downloadFileCopyUseCase.execute(fileCopy.getId());
 
@@ -73,15 +73,18 @@ class DownloadFileCopyUseCaseTest {
         return new FileResource(mock(InputStream.class), 5120L, "test_file.exe");
     }
 
-    private StorageSolution aStorageSolution(BackupTarget backupTarget, FileCopy fileCopy, FileResource fileResource)
-            throws FileNotFoundException {
-        StorageSolution storageSolution = mock(StorageSolution.class);
-        when(storageSolution.getFileResource(fileCopy.getFilePath()))
+    private StorageConnection aStorageConnection(
+            BackupTarget backupTarget,
+            FileCopy fileCopy,
+            FileResource fileResource
+    ) throws FileNotFoundException {
+        StorageConnection storageConnection = mock(StorageConnection.class);
+        when(storageConnection.getFileResource(fileCopy.getFilePath()))
                 .thenReturn(fileResource);
-        when(storageSolution.getId())
-                .thenReturn(backupTarget.getStorageSolutionId());
+        when(storageConnection.getId())
+                .thenReturn(backupTarget.getStorageConnectionId());
 
-        return storageSolution;
+        return storageConnection;
     }
 
     private void exists(FileCopy fileCopy) {
@@ -89,9 +92,9 @@ class DownloadFileCopyUseCaseTest {
                 .thenReturn(fileCopy);
     }
 
-    private void exists(StorageSolution storageSolution) {
-        when(storageSolutionRepository.getById(storageSolution.getId()))
-                .thenReturn(storageSolution);
+    private void exists(StorageConnection storageConnection) {
+        when(storageConnectionRepository.getById(storageConnection.getId()))
+                .thenReturn(storageConnection);
     }
 
     private void exists(BackupTarget backupTarget) {

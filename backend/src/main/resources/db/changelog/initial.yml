@@ -188,7 +188,7 @@ databaseChangeLog:
                   constraints:
                     nullable: false
               - column:
-                  name: storage_solution_id
+                  name: storage_connection_id
                   type: VARCHAR
                   constraints:
                     nullable: false

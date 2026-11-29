@@ -5,7 +5,7 @@ export namespace TestBackupTarget {
   export function localFolder(): BackupTarget {
     return {
       id: "localFolderBackupTargetId",
-      storageSolutionId: "someStorageSolutionId",
+      storageConnectionId: "someStorageConnectionId",
       name: "Local folder backup target",
       pathTemplate: "somePathTemplate"
     };
@@ -14,7 +14,7 @@ export namespace TestBackupTarget {
   export function s3(): BackupTarget {
     return {
       id: "s3BackupTargetId",
-      storageSolutionId: "someStorageSolutionId",
+      storageConnectionId: "someStorageConnectionId",
       name: "Local folder backup target",
       pathTemplate: "somePathTemplate"
     };

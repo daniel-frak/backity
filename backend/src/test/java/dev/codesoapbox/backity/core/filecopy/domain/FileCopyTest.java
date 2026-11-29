@@ -7,7 +7,7 @@ import dev.codesoapbox.backity.core.backup.domain.events.FileCopyEnqueuedEvent;
 import dev.codesoapbox.backity.core.backuptarget.domain.BackupTargetId;
 import dev.codesoapbox.backity.core.filecopy.domain.exceptions.InvalidFileCopyStatusTransitionException;
 import dev.codesoapbox.backity.core.sourcefile.domain.SourceFileId;
-import dev.codesoapbox.backity.core.storagesolution.domain.FilePath;
+import dev.codesoapbox.backity.core.storageconnection.domain.FilePath;
 import dev.codesoapbox.backity.shared.domain.DomainEvent;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;

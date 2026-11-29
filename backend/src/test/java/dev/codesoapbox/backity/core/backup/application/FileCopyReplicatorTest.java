@@ -6,7 +6,7 @@ import dev.codesoapbox.backity.core.filecopy.domain.FileCopy;
 import dev.codesoapbox.backity.core.filecopy.domain.TestFileCopy;
 import dev.codesoapbox.backity.core.sourcefile.domain.SourceFile;
 import dev.codesoapbox.backity.core.sourcefile.domain.TestSourceFile;
-import dev.codesoapbox.backity.core.storagesolution.domain.StorageSolution;
+import dev.codesoapbox.backity.core.storageconnection.domain.StorageConnection;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -29,7 +29,7 @@ class FileCopyReplicatorTest {
     private OutputStreamProgressTrackerFactory outputStreamProgressTrackerFactory;
 
     @Mock
-    private StorageSolutionWriteService storageSolutionWriteService;
+    private StorageConnectionWriteService storageConnectionWriteService;
 
     private void gameProviderExistsFor(SourceFile sourceFile) {
         when(gameProviderFileBackupService.getGameProviderId())
@@ -41,7 +41,7 @@ class FileCopyReplicatorTest {
 
         @Test
         void shouldReplicateFile() {
-            StorageSolution storageSolution = mock(StorageSolution.class);
+            StorageConnection storageConnection = mock(StorageConnection.class);
             SourceFile sourceFile = TestSourceFile.gog();
             FileCopy fileCopy = TestFileCopy.inProgress();
             gameProviderExistsFor(sourceFile);
@@ -50,12 +50,13 @@ class FileCopyReplicatorTest {
             var fileCopyReplicator = new FileCopyReplicator(
                     List.of(gameProviderFileBackupService),
                     outputStreamProgressTrackerFactory,
-                    storageSolutionWriteService
+                    storageConnectionWriteService
             );
 
-            fileCopyReplicator.replicate(storageSolution, sourceFile, fileCopy);
+            fileCopyReplicator.replicate(storageConnection, sourceFile, fileCopy);
 
-            verify(storageSolutionWriteService).writeFileToStorage(fileStream, storageSolution, fileCopy.getFilePath());
+            verify(storageConnectionWriteService)
+                    .writeFileToStorage(fileStream, storageConnection, fileCopy.getFilePath());
         }
 
         private TrackableFileStream gameProviderProvidesFileStream(
@@ -76,32 +77,32 @@ class FileCopyReplicatorTest {
 
         @Test
         void shouldThrowGivenFileCopyNotInProgress() {
-            StorageSolution storageSolution = mock(StorageSolution.class);
+            StorageConnection storageConnection = mock(StorageConnection.class);
             SourceFile sourceFile = TestSourceFile.gog();
             FileCopy fileCopy = TestFileCopy.enqueued();
             var fileCopyReplicator = new FileCopyReplicator(
                     List.of(gameProviderFileBackupService),
                     outputStreamProgressTrackerFactory,
-                    storageSolutionWriteService
+                    storageConnectionWriteService
             );
 
-            assertThatThrownBy(() -> fileCopyReplicator.replicate(storageSolution, sourceFile, fileCopy))
+            assertThatThrownBy(() -> fileCopyReplicator.replicate(storageConnection, sourceFile, fileCopy))
                     .isInstanceOf(IllegalArgumentException.class)
                     .hasMessage("Cannot replicate file copy that is not in progress (id=" + fileCopy.getId() + ")");
         }
 
         @Test
         void shouldThrowGivenGameProviderDoesNotExist() {
-            StorageSolution storageSolution = mock(StorageSolution.class);
+            StorageConnection storageConnection = mock(StorageConnection.class);
             SourceFile sourceFile = TestSourceFile.gog();
             FileCopy fileCopy = TestFileCopy.inProgress();
             var fileCopyReplicator = new FileCopyReplicator(
                     List.of(gameProviderFileBackupService),
                     outputStreamProgressTrackerFactory,
-                    storageSolutionWriteService
+                    storageConnectionWriteService
             );
 
-            assertThatThrownBy(() -> fileCopyReplicator.replicate(storageSolution, sourceFile, fileCopy))
+            assertThatThrownBy(() -> fileCopyReplicator.replicate(storageConnection, sourceFile, fileCopy))
                     .isInstanceOf(IllegalArgumentException.class)
                     .hasMessage("File backup service for gameProviderId not found: "
                             + sourceFile.getGameProviderId());
@@ -119,7 +120,7 @@ class FileCopyReplicatorTest {
             var fileCopyReplicator = new FileCopyReplicator(
                     List.of(gameProviderFileBackupService),
                     outputStreamProgressTrackerFactory,
-                    storageSolutionWriteService
+                    storageConnectionWriteService
             );
 
             boolean result = fileCopyReplicator.gameProviderIsConnected(sourceFile);
@@ -140,7 +141,7 @@ class FileCopyReplicatorTest {
             var fileCopyReplicator = new FileCopyReplicator(
                     List.of(gameProviderFileBackupService),
                     outputStreamProgressTrackerFactory,
-                    storageSolutionWriteService
+                    storageConnectionWriteService
             );
 
             boolean result = fileCopyReplicator.gameProviderIsConnected(sourceFile);

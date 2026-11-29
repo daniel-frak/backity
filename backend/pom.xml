@@ -416,7 +416,7 @@
                         <excludedClass>*WebSocketEventPublisher</excludedClass>
                         <excludedClass>*WebSocketForwarder</excludedClass>
                         <excludedClass>*LogbackLogService</excludedClass>
-                        <excludedClass>*StorageSolution</excludedClass>
+                        <excludedClass>*StorageConnection</excludedClass>
                         <excludedClass>*GogEmbedOperation</excludedClass>
                         <excludedClass>*GogAuthClient</excludedClass>
                         <excludedClass>**spring.**.*WebClient</excludedClass>

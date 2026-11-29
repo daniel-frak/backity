@@ -7,7 +7,7 @@ import dev.codesoapbox.backity.core.backup.application.usecases.RecoverInterrupt
 import dev.codesoapbox.backity.core.backup.domain.FileCopyReplicationProcess;
 import dev.codesoapbox.backity.core.backuptarget.domain.BackupTargetRepository;
 import dev.codesoapbox.backity.core.filecopy.domain.FileCopyRepository;
-import dev.codesoapbox.backity.core.storagesolution.domain.StorageSolutionRepository;
+import dev.codesoapbox.backity.core.storageconnection.domain.StorageConnectionRepository;
 import dev.codesoapbox.backity.shared.domain.DomainEventPublisher;
 import dev.codesoapbox.backity.shared.infrastructure.config.slices.UseCaseSliceConfiguration;
 import org.springframework.context.annotation.Bean;
@@ -27,8 +27,8 @@ public class FileBackupUseCaseBeanConfig {
     @Bean
     RecoverInterruptedFileBackupUseCase recoverInterruptedFileBackupUseCase(
             FileCopyRepository fileCopyRepository, BackupTargetRepository backupTargetRepository,
-            StorageSolutionRepository storageSolutionRepository, DomainEventPublisher domainEventPublisher) {
+            StorageConnectionRepository storageConnectionRepository, DomainEventPublisher domainEventPublisher) {
         return new RecoverInterruptedFileBackupUseCase(fileCopyRepository, backupTargetRepository,
-                storageSolutionRepository, domainEventPublisher);
+                storageConnectionRepository, domainEventPublisher);
     }
 }

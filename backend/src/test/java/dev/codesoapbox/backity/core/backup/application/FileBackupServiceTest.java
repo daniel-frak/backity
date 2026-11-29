@@ -7,7 +7,7 @@ import dev.codesoapbox.backity.core.filecopy.domain.FileCopyFailureReason;
 import dev.codesoapbox.backity.core.filecopy.domain.FileCopyRepository;
 import dev.codesoapbox.backity.core.filecopy.domain.FileCopyStatus;
 import dev.codesoapbox.backity.core.sourcefile.domain.SourceFile;
-import dev.codesoapbox.backity.core.storagesolution.domain.*;
+import dev.codesoapbox.backity.core.storageconnection.domain.*;
 import dev.codesoapbox.backity.testing.TestException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
@@ -58,7 +58,7 @@ class FileBackupServiceTest {
             when(uniqueFilePathResolver.resolve(
                     fileBackupContext.backupTarget().getPathTemplate(),
                     fileBackupContext.sourceFile(),
-                    fileBackupContext.storageSolution()))
+                    fileBackupContext.storageConnection()))
                     .thenReturn(TestFilePathReservation.of(filePath));
 
             return filePath;
@@ -139,7 +139,7 @@ class FileBackupServiceTest {
                         List.of(FileCopyStatus.IN_PROGRESS, FileCopyStatus.STORED_INTEGRITY_UNKNOWN));
                 assertFilePathWasPersisted(persistedChangesToFileCopy, expectedFilePath);
                 verify(fileCopyReplicator).replicate(
-                        fileBackupContext.storageSolution(),
+                        fileBackupContext.storageConnection(),
                         fileBackupContext.sourceFile(),
                         fileBackupContext.fileCopy());
             }
@@ -180,7 +180,7 @@ class FileBackupServiceTest {
 
             /*
              * It's safe to release the reservation immediately after replication, as the file already
-             * exists in the storage solution.
+             * exists in the storage behind the connection.
              */
             @Test
             void shouldCloseReservationAfterStoringFileCopy() {
@@ -202,7 +202,7 @@ class FileBackupServiceTest {
                 when(uniqueFilePathResolver.resolve(
                         fileBackupContext.backupTarget().getPathTemplate(),
                         fileBackupContext.sourceFile(),
-                        fileBackupContext.storageSolution()
+                        fileBackupContext.storageConnection()
                 )).thenReturn(filePathReservation);
             }
         }
@@ -212,15 +212,15 @@ class FileBackupServiceTest {
 
             @Test
             void shouldMarkFileCopyAsTracked() {
-                var storageSolution = new FakeUnixStorageSolution();
+                var storageConnection = new FakeUnixStorageConnection();
                 var aFilePath = new FilePath("someFilePath");
                 FileBackupContext fileBackupContext = TestFileBackupContext.enqueuedLocalGogBuilder()
-                        .storageSolution(storageSolution)
+                        .storageConnection(storageConnection)
                         .build();
                 gameProviderIsConnectedFor(fileBackupContext.sourceFile());
                 PersistedChangesToFileCopy persistedChangesToFileCopy = trackPersistedChangesToFileCopy();
                 aUniqueFilePathIsResolvedFor(fileBackupContext);
-                backupIsCanceledDuringReplication(aFilePath, storageSolution, fileBackupContext);
+                backupIsCanceledDuringReplication(aFilePath, storageConnection, fileBackupContext);
 
                 fileBackupService.backUpFile(fileBackupContext);
 
@@ -229,36 +229,39 @@ class FileBackupServiceTest {
 
             @Test
             void shouldDeleteFile() {
-                var storageSolution = new FakeUnixStorageSolution();
+                var storageConnection = new FakeUnixStorageConnection();
                 FileBackupContext fileBackupContext = TestFileBackupContext.enqueuedLocalGogBuilder()
-                        .storageSolution(storageSolution)
+                        .storageConnection(storageConnection)
                         .build();
                 FilePath filePath = aUniqueFilePathIsResolvedFor(fileBackupContext);
-                storageSolution.createFile(filePath);
+                storageConnection.createFile(filePath);
                 gameProviderIsConnectedFor(fileBackupContext.sourceFile());
-                backupIsCanceledDuringReplication(filePath, storageSolution, fileBackupContext);
+                backupIsCanceledDuringReplication(filePath, storageConnection, fileBackupContext);
 
                 fileBackupService.backUpFile(fileBackupContext);
 
-                assertThat(storageSolution.fileExists(filePath)).isFalse();
+                assertThat(storageConnection.fileExists(filePath)).isFalse();
             }
 
             private void backupIsCanceledDuringReplication(
-                    FilePath filePath, FakeUnixStorageSolution storageSolution, FileBackupContext fileBackupContext) {
-                doThrow(new FileWriteWasCanceledException(filePath, storageSolution))
-                        .when(fileCopyReplicator).replicate(storageSolution, fileBackupContext.sourceFile(),
+                    FilePath filePath,
+                    FakeUnixStorageConnection storageConnection,
+                    FileBackupContext fileBackupContext
+            ) {
+                doThrow(new FileWriteWasCanceledException(filePath, storageConnection))
+                        .when(fileCopyReplicator).replicate(storageConnection, fileBackupContext.sourceFile(),
                                 fileBackupContext.fileCopy());
             }
 
             @Test
             void shouldUnsetFileCopyFilePath() {
-                var storageSolution = new FakeUnixStorageSolution();
+                var storageConnection = new FakeUnixStorageConnection();
                 FileBackupContext fileBackupContext = TestFileBackupContext.enqueuedLocalGogBuilder()
-                        .storageSolution(storageSolution)
+                        .storageConnection(storageConnection)
                         .build();
                 FilePath filePath = aUniqueFilePathIsResolvedFor(fileBackupContext);
                 gameProviderIsConnectedFor(fileBackupContext.sourceFile());
-                backupIsCanceledDuringReplication(filePath, storageSolution, fileBackupContext);
+                backupIsCanceledDuringReplication(filePath, storageConnection, fileBackupContext);
 
                 fileBackupService.backUpFile(fileBackupContext);
 
@@ -278,10 +281,10 @@ class FileBackupServiceTest {
             }
 
             private RuntimeException fileCopyReplicatorThrowsAfterCreatingFile(
-                    FakeUnixStorageSolution storageSolution, FilePath filePath) {
+                    FakeUnixStorageConnection storageConnection, FilePath filePath) {
                 var coreException = new RuntimeException("someMessage");
                 doAnswer(_ -> {
-                    storageSolution.createFile(filePath);
+                    storageConnection.createFile(filePath);
                     throw coreException;
                 }).when(fileCopyReplicator).replicate(any(), any(), any());
 
@@ -293,14 +296,14 @@ class FileBackupServiceTest {
 
                 @Test
                 void shouldRethrowWrapped() {
-                    var storageSolution = new FakeUnixStorageSolution();
+                    var storageConnection = new FakeUnixStorageConnection();
                     FileBackupContext fileBackupContext = TestFileBackupContext.enqueuedLocalGogBuilder()
-                            .storageSolution(storageSolution)
+                            .storageConnection(storageConnection)
                             .build();
                     gameProviderIsConnectedFor(fileBackupContext.sourceFile());
                     FilePath filePath = aUniqueFilePathIsResolvedFor(fileBackupContext);
                     RuntimeException coreException = fileCopyReplicatorThrowsAfterCreatingFile(
-                            storageSolution, filePath);
+                            storageConnection, filePath);
 
                     assertThatThrownBy(() ->
                             fileBackupService.backUpFile(fileBackupContext))
@@ -310,14 +313,14 @@ class FileBackupServiceTest {
 
                 @Test
                 void shouldMarkFileCopyAsFailedWithReason() {
-                    var storageSolution = new FakeUnixStorageSolution();
+                    var storageConnection = new FakeUnixStorageConnection();
                     FileBackupContext fileBackupContext = TestFileBackupContext.enqueuedLocalGogBuilder()
-                            .storageSolution(storageSolution)
+                            .storageConnection(storageConnection)
                             .build();
                     gameProviderIsConnectedFor(fileBackupContext.sourceFile());
                     FilePath filePath = aUniqueFilePathIsResolvedFor(fileBackupContext);
                     RuntimeException coreException = fileCopyReplicatorThrowsAfterCreatingFile(
-                            storageSolution, filePath);
+                            storageConnection, filePath);
 
                     assertThatThrownBy(() -> fileBackupService.backUpFile(fileBackupContext))
                             .isInstanceOf(Throwable.class);
@@ -329,17 +332,17 @@ class FileBackupServiceTest {
                 @SuppressWarnings("ThrowableNotThrown")
                 @Test
                 void shouldRemoveFile() {
-                    var storageSolution = new FakeUnixStorageSolution();
+                    var storageConnection = new FakeUnixStorageConnection();
                     FileBackupContext fileBackupContext = TestFileBackupContext.enqueuedLocalGogBuilder()
-                            .storageSolution(storageSolution)
+                            .storageConnection(storageConnection)
                             .build();
                     gameProviderIsConnectedFor(fileBackupContext.sourceFile());
                     FilePath filePath = aUniqueFilePathIsResolvedFor(fileBackupContext);
-                    fileCopyReplicatorThrowsAfterCreatingFile(storageSolution, filePath);
+                    fileCopyReplicatorThrowsAfterCreatingFile(storageConnection, filePath);
 
                     assertThatThrownBy(() -> fileBackupService.backUpFile(fileBackupContext))
                             .isInstanceOf(Throwable.class);
-                    assertThat(storageSolution.fileExists(filePath)).isFalse();
+                    assertThat(storageConnection.fileExists(filePath)).isFalse();
                 }
             }
 
@@ -348,9 +351,9 @@ class FileBackupServiceTest {
 
                 @Test
                 void shouldWrapException() {
-                    var storageSolution = new FakeUnixStorageSolution();
+                    var storageConnection = new FakeUnixStorageConnection();
                     FileBackupContext fileBackupContext = TestFileBackupContext.trackedLocalGogBuilder()
-                            .storageSolution(storageSolution)
+                            .storageConnection(storageConnection)
                             .build();
                     gameProviderIsConnectedFor(fileBackupContext.sourceFile());
                     RuntimeException coreException = pathResolverAlwaysThrows();
@@ -371,9 +374,9 @@ class FileBackupServiceTest {
 
                 @Test
                 void shouldMarkAsFailedWithReason() {
-                    var storageSolution = new FakeUnixStorageSolution();
+                    var storageConnection = new FakeUnixStorageConnection();
                     FileBackupContext fileBackupContext = TestFileBackupContext.trackedLocalGogBuilder()
-                            .storageSolution(storageSolution)
+                            .storageConnection(storageConnection)
                             .build();
                     gameProviderIsConnectedFor(fileBackupContext.sourceFile());
                     RuntimeException coreException = pathResolverAlwaysThrows();
@@ -410,9 +413,9 @@ class FileBackupServiceTest {
                 @SuppressWarnings("ThrowableNotThrown")
                 @Test
                 void shouldNotTryToDeleteFileGivenFileCopyDoesNotHaveFilePath() {
-                    StorageSolution storageSolution = mock();
+                    StorageConnection storageConnection = mock();
                     FileBackupContext fileBackupContext = TestFileBackupContext.trackedLocalGogBuilder()
-                            .storageSolution(storageSolution)
+                            .storageConnection(storageConnection)
                             .build();
                     gameProviderIsConnectedFor(fileBackupContext.sourceFile());
                     pathResolverAlwaysThrows();
@@ -420,7 +423,7 @@ class FileBackupServiceTest {
                     assertThatThrownBy(() -> fileBackupService.backUpFile(fileBackupContext))
                             .isInstanceOf(Throwable.class);
 
-                    verify(storageSolution, never()).deleteIfExists(any());
+                    verify(storageConnection, never()).deleteIfExists(any());
                 }
             }
 
@@ -429,15 +432,15 @@ class FileBackupServiceTest {
 
                 @Test
                 void shouldWrapException() {
-                    FakeUnixStorageSolution storageSolution = storageSolutionFailingOnFileDeletion();
+                    FakeUnixStorageConnection storageConnection = storageConnectionFailingOnFileDeletion();
                     var aFilePath = new FilePath("filePath");
                     FileBackupContext fileBackupContext = TestFileBackupContext.enqueuedLocalGogBuilder()
-                            .storageSolution(storageSolution)
+                            .storageConnection(storageConnection)
                             .build();
                     gameProviderIsConnectedFor(fileBackupContext.sourceFile());
                     aUniqueFilePathIsResolvedFor(fileBackupContext);
                     RuntimeException coreException =
-                            fileCopyReplicatorThrowsAfterCreatingFile(storageSolution, aFilePath);
+                            fileCopyReplicatorThrowsAfterCreatingFile(storageConnection, aFilePath);
 
                     assertThatThrownBy(() ->
                             fileBackupService.backUpFile(fileBackupContext))
@@ -445,24 +448,24 @@ class FileBackupServiceTest {
                             .hasCause(coreException);
                 }
 
-                private FakeUnixStorageSolution storageSolutionFailingOnFileDeletion() {
-                    var storageSolution = new FakeUnixStorageSolution();
+                private FakeUnixStorageConnection storageConnectionFailingOnFileDeletion() {
+                    var storageConnection = new FakeUnixStorageConnection();
                     var fileDeletionException = new RuntimeException("File deletion exception");
-                    storageSolution.setShouldThrowOnFileDeletion(fileDeletionException);
-                    return storageSolution;
+                    storageConnection.setShouldThrowOnFileDeletion(fileDeletionException);
+                    return storageConnection;
                 }
 
                 @Test
                 void shouldMarkFileCopyAsFailedWithReason() {
-                    FakeUnixStorageSolution storageSolution = storageSolutionFailingOnFileDeletion();
+                    FakeUnixStorageConnection storageConnection = storageConnectionFailingOnFileDeletion();
                     var aFilePath = new FilePath("filePath");
                     FileBackupContext fileBackupContext = TestFileBackupContext.enqueuedLocalGogBuilder()
-                            .storageSolution(storageSolution)
+                            .storageConnection(storageConnection)
                             .build();
                     gameProviderIsConnectedFor(fileBackupContext.sourceFile());
                     aUniqueFilePathIsResolvedFor(fileBackupContext);
                     RuntimeException coreException =
-                            fileCopyReplicatorThrowsAfterCreatingFile(storageSolution, aFilePath);
+                            fileCopyReplicatorThrowsAfterCreatingFile(storageConnection, aFilePath);
 
                     assertThatThrownBy(() -> fileBackupService.backUpFile(fileBackupContext))
                             .isInstanceOf(Throwable.class);
@@ -474,14 +477,14 @@ class FileBackupServiceTest {
                 @SuppressWarnings("ThrowableNotThrown")
                 @Test
                 void shouldNotUnsetFileCopyFilePath() {
-                    FakeUnixStorageSolution storageSolution = storageSolutionFailingOnFileDeletion();
+                    FakeUnixStorageConnection storageConnection = storageConnectionFailingOnFileDeletion();
                     var aFilePath = new FilePath("filePath");
                     FileBackupContext fileBackupContext = TestFileBackupContext.enqueuedLocalGogBuilder()
-                            .storageSolution(storageSolution)
+                            .storageConnection(storageConnection)
                             .build();
                     gameProviderIsConnectedFor(fileBackupContext.sourceFile());
                     aUniqueFilePathIsResolvedFor(fileBackupContext);
-                    fileCopyReplicatorThrowsAfterCreatingFile(storageSolution, aFilePath);
+                    fileCopyReplicatorThrowsAfterCreatingFile(storageConnection, aFilePath);
 
                     assertThatThrownBy(() -> fileBackupService.backUpFile(fileBackupContext))
                             .isInstanceOf(Throwable.class);

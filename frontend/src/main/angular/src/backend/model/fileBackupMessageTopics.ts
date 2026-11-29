@@ -11,7 +11,7 @@
 
 export const FileBackupMessageTopics = {
     TopicBackupsProgressUpdate: '/topic/backups/progress-update',
-    TopicBackupsStatusChanged: '/topic/backups/status-changed'
+    TopicBackupsStatusChanged: '/topic/backups/status-changed',
 } as const;
 export type FileBackupMessageTopics = typeof FileBackupMessageTopics[keyof typeof FileBackupMessageTopics];
 

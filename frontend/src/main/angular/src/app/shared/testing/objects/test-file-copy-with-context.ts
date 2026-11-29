@@ -12,7 +12,7 @@ export namespace TestFileCopyWithContext {
       },
       backupTarget: {
         name: "Test backup target",
-        storageSolutionId: "someStorageSolutionId"
+        storageConnectionId: "someStorageConnectionId"
       }
     };
   }

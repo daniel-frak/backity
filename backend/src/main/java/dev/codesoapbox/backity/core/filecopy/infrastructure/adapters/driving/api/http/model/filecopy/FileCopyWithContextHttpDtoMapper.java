@@ -6,7 +6,7 @@ import dev.codesoapbox.backity.core.backuptarget.infrastructure.adapters.driving
 import dev.codesoapbox.backity.core.filecopy.application.usecases.FileCopyWithContext;
 import dev.codesoapbox.backity.core.game.infrastructure.adapters.driving.api.http.model.game.GameValueObjectHttpDtoMapper;
 import dev.codesoapbox.backity.core.sourcefile.infrastructure.adapters.driving.api.http.model.sourcefile.SourceFileValueObjectHttpDtoMapper;
-import dev.codesoapbox.backity.core.storagesolution.infrastructure.adapters.driving.api.http.model.StorageSolutionValueObjectHttpDtoMapper;
+import dev.codesoapbox.backity.core.storageconnection.infrastructure.adapters.driving.api.http.model.StorageConnectionValueObjectHttpDtoMapper;
 import dev.codesoapbox.backity.shared.infrastructure.adapters.driving.api.http.SharedHttpDtoMapperConfig;
 import dev.codesoapbox.backity.shared.infrastructure.adapters.driving.api.http.model.ProgressHttpDto;
 import org.mapstruct.Mapper;
@@ -19,7 +19,7 @@ import org.mapstruct.Mapping;
                 BackupTargetValueObjectHttpDtoMapper.class,
                 SourceFileValueObjectHttpDtoMapper.class,
                 BackupValueObjectHttpDtoMapper.class,
-                StorageSolutionValueObjectHttpDtoMapper.class
+                StorageConnectionValueObjectHttpDtoMapper.class
         })
 public interface FileCopyWithContextHttpDtoMapper {
 

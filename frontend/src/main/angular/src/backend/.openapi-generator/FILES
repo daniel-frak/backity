@@ -11,8 +11,7 @@ api/gOGAuthentication.service.ts
 api/gOGConfiguration.service.ts
 api/gameContentDiscovery.service.ts
 api/games.service.ts
-api/h2Database.service.ts
-api/storageSolutions.service.ts
+api/storageConnections.service.ts
 configuration.ts
 encoder.ts
 git_push.sh
@@ -60,8 +59,8 @@ model/requestPagination.ts
 model/sourceFile.ts
 model/sourceFileInFileCopyContext.ts
 model/sourceFileWithCopies.ts
-model/storageSolutionStatus.ts
-model/storageSolutionStatusesResponse.ts
+model/storageConnectionStatus.ts
+model/storageConnectionStatusesResponse.ts
 model/validationError.ts
 param.ts
 provide-api.ts

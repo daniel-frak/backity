@@ -7,7 +7,7 @@ import {ThemeComponent} from "@app/core/pages/theme/theme.component";
 import {SettingsLayoutComponent} from "@app/core/pages/settings/settings-layout/settings-layout.component";
 import {QueueComponent} from "@app/core/pages/queue/queue.component";
 import {BackupTargetsComponent} from "@app/core/pages/settings/backup-targets/backup-targets.component";
-import {StorageSolutionsComponent} from "@app/core/pages/settings/storage-solutions/storage-solutions.component";
+import {StorageConnectionsComponent} from "@app/core/pages/settings/storage-connections/storage-connections.component";
 
 export const routes: Routes = [
   {
@@ -33,7 +33,7 @@ export const routes: Routes = [
         component: SettingsLayoutComponent,
         children: [
           {path: '', component: BackupTargetsComponent},
-          {path: 'storage-solutions', component: StorageSolutionsComponent},
+          {path: 'storage-connections', component: StorageConnectionsComponent},
         ]
       }
     ]
