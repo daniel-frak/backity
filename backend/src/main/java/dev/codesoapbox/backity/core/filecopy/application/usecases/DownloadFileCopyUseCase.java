@@ -5,10 +5,10 @@ import dev.codesoapbox.backity.core.backuptarget.domain.BackupTargetRepository;
 import dev.codesoapbox.backity.core.filecopy.domain.FileCopy;
 import dev.codesoapbox.backity.core.filecopy.domain.FileCopyId;
 import dev.codesoapbox.backity.core.filecopy.domain.FileCopyRepository;
-import dev.codesoapbox.backity.core.storagesolution.domain.FilePath;
-import dev.codesoapbox.backity.core.storagesolution.domain.FileResource;
-import dev.codesoapbox.backity.core.storagesolution.domain.StorageSolution;
-import dev.codesoapbox.backity.core.storagesolution.domain.StorageSolutionRepository;
+import dev.codesoapbox.backity.core.storageconnection.domain.FilePath;
+import dev.codesoapbox.backity.core.storageconnection.domain.FileResource;
+import dev.codesoapbox.backity.core.storageconnection.domain.StorageConnection;
+import dev.codesoapbox.backity.core.storageconnection.domain.StorageConnectionRepository;
 import lombok.RequiredArgsConstructor;
 
 import java.io.FileNotFoundException;
@@ -18,18 +18,18 @@ public class DownloadFileCopyUseCase {
 
     private final FileCopyRepository fileCopyRepository;
     private final BackupTargetRepository backupTargetRepository;
-    private final StorageSolutionRepository storageSolutionRepository;
+    private final StorageConnectionRepository storageConnectionRepository;
 
     public FileResource execute(FileCopyId fileCopyId) throws FileNotFoundException {
         FileCopy fileCopy = fileCopyRepository.getById(fileCopyId);
         FilePath filePath = fileCopy.getFilePath();
-        StorageSolution storageSolution = getStorageSolution(fileCopy);
+        StorageConnection storageConnection = getStorageConnection(fileCopy);
 
-        return storageSolution.getFileResource(filePath);
+        return storageConnection.getFileResource(filePath);
     }
 
-    private StorageSolution getStorageSolution(FileCopy fileCopy) {
+    private StorageConnection getStorageConnection(FileCopy fileCopy) {
         BackupTarget backupTarget = backupTargetRepository.getById(fileCopy.getNaturalId().backupTargetId());
-        return storageSolutionRepository.getById(backupTarget.getStorageSolutionId());
+        return storageConnectionRepository.getById(backupTarget.getStorageConnectionId());
     }
 }

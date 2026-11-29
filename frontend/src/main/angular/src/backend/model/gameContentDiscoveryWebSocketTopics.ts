@@ -12,7 +12,7 @@
 export const GameContentDiscoveryWebSocketTopics = {
     TopicGameContentDiscoveryDiscoveryStarted: '/topic/game-content-discovery/discovery-started',
     TopicGameContentDiscoveryDiscoveryStopped: '/topic/game-content-discovery/discovery-stopped',
-    TopicGameContentDiscoveryProgressUpdate: '/topic/game-content-discovery/progress-update'
+    TopicGameContentDiscoveryProgressUpdate: '/topic/game-content-discovery/progress-update',
 } as const;
 export type GameContentDiscoveryWebSocketTopics = typeof GameContentDiscoveryWebSocketTopics[keyof typeof GameContentDiscoveryWebSocketTopics];
 

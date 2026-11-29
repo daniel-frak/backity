@@ -40,6 +40,6 @@ export * from './requestPagination';
 export * from './sourceFile';
 export * from './sourceFileInFileCopyContext';
 export * from './sourceFileWithCopies';
-export * from './storageSolutionStatus';
-export * from './storageSolutionStatusesResponse';
+export * from './storageConnectionStatus';
+export * from './storageConnectionStatusesResponse';
 export * from './validationError';

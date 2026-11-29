@@ -7,7 +7,7 @@ import dev.codesoapbox.backity.core.backuptarget.domain.BackupTargetName;
 import dev.codesoapbox.backity.core.backuptarget.domain.PathTemplate;
 import dev.codesoapbox.backity.core.backuptarget.infrastructure.adapters.driving.api.http.model.AddBackupTargetHttpDtoMapper;
 import dev.codesoapbox.backity.core.backuptarget.infrastructure.adapters.driving.api.http.model.AddBackupTargetHttpResponse;
-import dev.codesoapbox.backity.core.storagesolution.domain.StorageSolutionId;
+import dev.codesoapbox.backity.core.storageconnection.domain.StorageConnectionId;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
@@ -39,7 +39,7 @@ public class AddBackupTargetController {
     private AddBackupTargetCommand toCommand(AddBackupTargetHttpRequest requestBody) {
         return new AddBackupTargetCommand(
                 new BackupTargetName(requestBody.name()),
-                new StorageSolutionId(requestBody.storageSolutionId()),
+                new StorageConnectionId(requestBody.storageConnectionId()),
                 new PathTemplate(requestBody.pathTemplate())
         );
     }
@@ -47,7 +47,7 @@ public class AddBackupTargetController {
     @Schema(name = "AddBackupTargetRequest")
     public record AddBackupTargetHttpRequest(
             @NotBlank String name,
-            @NotBlank String storageSolutionId,
+            @NotBlank String storageConnectionId,
             @NotBlank String pathTemplate
     ) {
     }

@@ -65,7 +65,7 @@ class GetFileCopyQueueControllerIT {
                       },
                       backupTarget: {
                         name: "Local folder",
-                        "storageSolutionId": "LOCAL_FOLDER_STORAGE_SOLUTION"
+                        "storageConnectionId": "LOCAL_FOLDER_STORAGE_CONNECTION"
                       },
                       progress: {
                         percentage: 25,

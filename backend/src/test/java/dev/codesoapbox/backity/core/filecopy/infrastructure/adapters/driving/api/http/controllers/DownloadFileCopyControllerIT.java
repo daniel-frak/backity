@@ -2,7 +2,7 @@ package dev.codesoapbox.backity.core.filecopy.infrastructure.adapters.driving.ap
 
 import dev.codesoapbox.backity.core.filecopy.application.usecases.DownloadFileCopyUseCase;
 import dev.codesoapbox.backity.core.filecopy.domain.FileCopyId;
-import dev.codesoapbox.backity.core.storagesolution.domain.FileResource;
+import dev.codesoapbox.backity.core.storageconnection.domain.FileResource;
 import dev.codesoapbox.backity.testing.TestException;
 import dev.codesoapbox.backity.testing.http.annotations.ControllerTest;
 import org.junit.jupiter.api.Test;

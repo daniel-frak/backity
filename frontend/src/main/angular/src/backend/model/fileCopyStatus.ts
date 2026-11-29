@@ -15,7 +15,7 @@ export const FileCopyStatus = {
     InProgress: 'IN_PROGRESS',
     StoredIntegrityUnknown: 'STORED_INTEGRITY_UNKNOWN',
     StoredIntegrityVerified: 'STORED_INTEGRITY_VERIFIED',
-    Failed: 'FAILED'
+    Failed: 'FAILED',
 } as const;
 export type FileCopyStatus = typeof FileCopyStatus[keyof typeof FileCopyStatus];
 

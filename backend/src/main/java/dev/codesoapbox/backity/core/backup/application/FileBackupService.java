@@ -7,10 +7,10 @@ import dev.codesoapbox.backity.core.filecopy.domain.FileCopy;
 import dev.codesoapbox.backity.core.filecopy.domain.FileCopyFailureReason;
 import dev.codesoapbox.backity.core.filecopy.domain.FileCopyRepository;
 import dev.codesoapbox.backity.core.sourcefile.domain.SourceFile;
-import dev.codesoapbox.backity.core.storagesolution.domain.FilePath;
-import dev.codesoapbox.backity.core.storagesolution.domain.FilePathReservation;
-import dev.codesoapbox.backity.core.storagesolution.domain.StorageSolution;
-import dev.codesoapbox.backity.core.storagesolution.domain.UniqueFilePathResolver;
+import dev.codesoapbox.backity.core.storageconnection.domain.FilePath;
+import dev.codesoapbox.backity.core.storageconnection.domain.FilePathReservation;
+import dev.codesoapbox.backity.core.storageconnection.domain.StorageConnection;
+import dev.codesoapbox.backity.core.storageconnection.domain.UniqueFilePathResolver;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -33,13 +33,13 @@ public class FileBackupService {
         log.info("Backing up source file (id={}, fileCopyId={}, url={})...", sourceFile.getId(),
                 fileCopy.getId(), sourceFile.getUrl());
 
-        StorageSolution storageSolution = fileBackupContext.storageSolution();
+        StorageConnection storageConnection = fileBackupContext.storageConnection();
         try {
             BackupTarget backupTarget = fileBackupContext.backupTarget();
-            tryToBackUp(fileCopy, sourceFile, backupTarget, storageSolution);
+            tryToBackUp(fileCopy, sourceFile, backupTarget, storageConnection);
         } catch (RuntimeException mainException) {
             try {
-                deleteFileAndMarkFailed(fileCopy, storageSolution, mainException);
+                deleteFileAndMarkFailed(fileCopy, storageConnection, mainException);
             } catch (RuntimeException innerException) {
                 markFailedWithoutDeletingFile(fileCopy, mainException, innerException);
             }
@@ -52,7 +52,7 @@ public class FileBackupService {
             FileCopy fileCopy,
             SourceFile sourceFile,
             BackupTarget backupTarget,
-            StorageSolution storageSolution
+            StorageConnection storageConnection
     ) {
         /*
          * Note that the file path is only guaranteed to be unique within this replication process.
@@ -60,11 +60,11 @@ public class FileBackupService {
          * does not verify against persisted file paths stored in the database.
          */
         try (FilePathReservation filePathReservation = uniqueFilePathResolver.resolve(
-                backupTarget.getPathTemplate(), sourceFile, storageSolution)) {
+                backupTarget.getPathTemplate(), sourceFile, storageConnection)) {
             markInProgress(fileCopy, filePathReservation.get());
-            fileCopyReplicator.replicate(storageSolution, sourceFile, fileCopy);
+            fileCopyReplicator.replicate(storageConnection, sourceFile, fileCopy);
         } catch (FileWriteWasCanceledException _) {
-            storageSolution.deleteIfExists(fileCopy.getFilePath());
+            storageConnection.deleteIfExists(fileCopy.getFilePath());
             markCanceled(fileCopy);
             return;
         }
@@ -86,9 +86,9 @@ public class FileBackupService {
         fileCopyRepository.save(fileCopy);
     }
 
-    private void deleteFileAndMarkFailed(FileCopy fileCopy, StorageSolution storageSolution, Exception exception) {
+    private void deleteFileAndMarkFailed(FileCopy fileCopy, StorageConnection storageConnection, Exception exception) {
         if (fileCopy.getFilePath() != null) {
-            storageSolution.deleteIfExists(fileCopy.getFilePath());
+            storageConnection.deleteIfExists(fileCopy.getFilePath());
         }
         markFailed(fileCopy, null, exception);
     }

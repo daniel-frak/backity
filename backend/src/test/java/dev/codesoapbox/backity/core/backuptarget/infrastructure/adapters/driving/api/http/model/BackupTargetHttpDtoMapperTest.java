@@ -1,7 +1,7 @@
 package dev.codesoapbox.backity.core.backuptarget.infrastructure.adapters.driving.api.http.model;
 
 import dev.codesoapbox.backity.core.backuptarget.domain.*;
-import dev.codesoapbox.backity.core.storagesolution.domain.StorageSolutionId;
+import dev.codesoapbox.backity.core.storageconnection.domain.StorageConnectionId;
 import org.junit.jupiter.api.Test;
 import org.mapstruct.factory.Mappers;
 
@@ -26,7 +26,7 @@ class BackupTargetHttpDtoMapperTest {
         return TestBackupTarget.localFolderBuilder()
                 .withId(new BackupTargetId("eda52c13-ddf7-406f-97d9-d3ce2cab5a76"))
                 .withName(new BackupTargetName("Local folder"))
-                .withStorageSolutionId(new StorageSolutionId("storageSolution1"))
+                .withStorageConnectionId(new StorageConnectionId("storageConnection1"))
                 .withPathTemplate(new PathTemplate("games/{GAME_PROVIDER_ID}/{GAME_TITLE}/{FILENAME}"))
                 .build();
     }
@@ -35,7 +35,7 @@ class BackupTargetHttpDtoMapperTest {
         return new BackupTargetHttpDto(
                 "eda52c13-ddf7-406f-97d9-d3ce2cab5a76",
                 "Local folder",
-                "storageSolution1",
+                "storageConnection1",
                 "games/{GAME_PROVIDER_ID}/{GAME_TITLE}/{FILENAME}"
         );
     }

@@ -35,7 +35,7 @@ class GetBackupTargetsControllerIT {
                     {
                       "id": "eda52c13-ddf7-406f-97d9-d3ce2cab5a76",
                       "name": "Local folder",
-                      "storageSolutionId": "LOCAL_FOLDER_STORAGE_SOLUTION",
+                      "storageConnectionId": "LOCAL_FOLDER_STORAGE_CONNECTION",
                       "pathTemplate": "games/{GAME_PROVIDER_ID}/{GAME_TITLE}/{FILENAME}"
                     }
                 ]

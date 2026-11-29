@@ -5,9 +5,9 @@ import dev.codesoapbox.backity.core.backuptarget.domain.BackupTargetRepository;
 import dev.codesoapbox.backity.core.backuptarget.domain.TestBackupTarget;
 import dev.codesoapbox.backity.core.filecopy.domain.*;
 import dev.codesoapbox.backity.core.filecopy.domain.exceptions.FileCopyNotBackedUpException;
-import dev.codesoapbox.backity.core.storagesolution.domain.FakeUnixStorageSolution;
-import dev.codesoapbox.backity.core.storagesolution.domain.FilePath;
-import dev.codesoapbox.backity.core.storagesolution.domain.StorageSolutionRepository;
+import dev.codesoapbox.backity.core.storageconnection.domain.FakeUnixStorageConnection;
+import dev.codesoapbox.backity.core.storageconnection.domain.FilePath;
+import dev.codesoapbox.backity.core.storageconnection.domain.StorageConnectionRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -30,23 +30,23 @@ class DeleteFileCopyUseCaseTest {
     private BackupTargetRepository backupTargetRepository;
 
     @Mock
-    private StorageSolutionRepository storageSolutionRepository;
+    private StorageConnectionRepository storageConnectionRepository;
 
     @BeforeEach
     void setUp() {
-        useCase = new DeleteFileCopyUseCase(fileCopyRepository, backupTargetRepository, storageSolutionRepository);
+        useCase = new DeleteFileCopyUseCase(fileCopyRepository, backupTargetRepository, storageConnectionRepository);
     }
 
     @Test
     void shouldDeleteFileCopyGivenSourceFileStatusIsStoredIntegrityUnknown() {
         FileCopy fileCopy = storedUnverifiedFileCopyExists();
         FilePath filePath = fileCopy.getFilePath();
-        FakeUnixStorageSolution storageSolution = storageSolutionExists(fileCopy);
-        storageSolution.createFile(filePath);
+        FakeUnixStorageConnection storageConnection = storageConnectionExists(fileCopy);
+        storageConnection.createFile(filePath);
 
         useCase.execute(fileCopy.getId());
 
-        assertThat(storageSolution.fileExists(filePath)).isFalse();
+        assertThat(storageConnection.fileExists(filePath)).isFalse();
     }
 
     private FileCopy storedUnverifiedFileCopyExists() {
@@ -56,16 +56,16 @@ class DeleteFileCopyUseCaseTest {
         return fileCopy;
     }
 
-    private FakeUnixStorageSolution storageSolutionExists(FileCopy fileCopy) {
+    private FakeUnixStorageConnection storageConnectionExists(FileCopy fileCopy) {
         BackupTarget backupTarget = backupTargetExists(fileCopy);
-        return storageSolutionExists(backupTarget);
+        return storageConnectionExists(backupTarget);
     }
 
-    private FakeUnixStorageSolution storageSolutionExists(BackupTarget backupTarget) {
-        var storageSolution = new FakeUnixStorageSolution();
-        lenient().when(storageSolutionRepository.getById(backupTarget.getStorageSolutionId()))
-                .thenReturn(storageSolution);
-        return storageSolution;
+    private FakeUnixStorageConnection storageConnectionExists(BackupTarget backupTarget) {
+        var storageConnection = new FakeUnixStorageConnection();
+        lenient().when(storageConnectionRepository.getById(backupTarget.getStorageConnectionId()))
+                .thenReturn(storageConnection);
+        return storageConnection;
     }
 
     private BackupTarget backupTargetExists(FileCopy fileCopy) {
@@ -78,7 +78,7 @@ class DeleteFileCopyUseCaseTest {
     @Test
     void shouldChangeStatusOfFileCopyGivenDeletingFile() {
         FileCopy fileCopy = storedUnverifiedFileCopyExists();
-        storageSolutionExists(fileCopy);
+        storageConnectionExists(fileCopy);
 
         useCase.execute(fileCopy.getId());
 
@@ -89,9 +89,9 @@ class DeleteFileCopyUseCaseTest {
     @Test
     void shouldNotChangeStatusOfSourceFileGivenFileDeletionFailed() {
         FileCopy fileCopy = storedUnverifiedFileCopyExists();
-        FakeUnixStorageSolution storageSolution = storageSolutionExists(fileCopy);
+        FakeUnixStorageConnection storageConnection = storageConnectionExists(fileCopy);
         var exception = new RuntimeException("test");
-        storageSolution.setShouldThrowOnFileDeletion(exception);
+        storageConnection.setShouldThrowOnFileDeletion(exception);
 
         assertThatThrownBy(() -> useCase.execute(fileCopy.getId()))
                 .isSameAs(exception);

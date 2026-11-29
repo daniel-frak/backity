@@ -65,8 +65,8 @@
                         <app-icon-item iconClass="bi bi-copy" size="sm" data-testid="file-copy-item">
                           <ng-container title>
                             {{ potentialFileCopyWithContext.backupTarget.name }}
-                            <app-storage-solution-status-badge
-                              [status]="potentialFileCopyWithContext.storageSolutionStatus"/>
+                            <app-storage-connection-status-badge
+                              [status]="potentialFileCopyWithContext.storageConnectionStatus"/>
                           </ng-container>
                           <ng-container descriptor>
                             <app-file-copy-status-badge data-testid="file-copy-status"

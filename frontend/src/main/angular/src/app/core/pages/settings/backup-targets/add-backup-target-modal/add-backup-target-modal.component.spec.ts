@@ -43,8 +43,8 @@ describe('AddBackupTargetModalComponent', () => {
             return this.getElementByTestId('name-input') as HTMLInputElement;
         }
 
-        get storageSolutionIdInput(): HTMLInputElement {
-            return this.getElementByTestId('storage-solution-id-input') as HTMLInputElement;
+        get storageConnectionIdInput(): HTMLInputElement {
+            return this.getElementByTestId('storage-connection-id-input') as HTMLInputElement;
         }
 
         get pathTemplateInput(): HTMLInputElement {
@@ -158,16 +158,16 @@ describe('AddBackupTargetModalComponent', () => {
     it('should add backup target on submit given form validation succeeds', async () => {
         await fixture.whenStable();
         const backupTarget: BackupTarget = TestBackupTarget.localFolder();
-        backupTarget.storageSolutionId = component.storageSolutions()[0];
+        backupTarget.storageConnectionId = component.storageConnections()[0];
         const expectedRequest: AddBackupTargetRequest = {
             name: backupTarget.name,
-            storageSolutionId: backupTarget.storageSolutionId,
+            storageConnectionId: backupTarget.storageConnectionId,
             pathTemplate: backupTarget.pathTemplate,
         };
         addingBackupTargetSucceeds(backupTarget);
 
         page.setInput(page.nameInput, backupTarget.name);
-        page.setInput(page.storageSolutionIdInput, backupTarget.storageSolutionId);
+        page.setInput(page.storageConnectionIdInput, backupTarget.storageConnectionId);
         page.setInput(page.pathTemplateInput, backupTarget.pathTemplate);
 
         page.submitForm();
@@ -193,7 +193,7 @@ describe('AddBackupTargetModalComponent', () => {
         addingBackupTargetThrows(error);
 
         page.setInput(page.nameInput, backupTarget.name);
-        page.setInput(page.storageSolutionIdInput, backupTarget.storageSolutionId);
+        page.setInput(page.storageConnectionIdInput, backupTarget.storageConnectionId);
         page.setInput(page.pathTemplateInput, backupTarget.pathTemplate);
 
         page.submitForm();

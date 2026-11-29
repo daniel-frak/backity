@@ -13,8 +13,9 @@
         <app-input formControlName="name" testId="name-input" type="text">
           Name
         </app-input>
-        <app-select [elements]="storageSolutions()" label="Storage solution" data-testId="storage-solution-id-input"
-                    formControlName="storageSolutionId"/>
+        <app-select [elements]="storageConnections()" label="Storage connection"
+                    data-testId="storage-connection-id-input"
+                    formControlName="storageConnectionId"/>
         <app-input formControlName="pathTemplate" testId="path-template-input" type="text">
           Path template
         </app-input>

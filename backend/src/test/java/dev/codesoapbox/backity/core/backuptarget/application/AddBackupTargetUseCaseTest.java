@@ -53,7 +53,7 @@ class AddBackupTargetUseCaseTest {
     private AddBackupTargetCommand toCommand(BackupTarget backupTarget) {
         return new AddBackupTargetCommand(
                 backupTarget.getName(),
-                backupTarget.getStorageSolutionId(),
+                backupTarget.getStorageConnectionId(),
                 backupTarget.getPathTemplate()
         );
     }

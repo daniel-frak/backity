@@ -44,7 +44,7 @@ public class BackupTargetJpaEntity {
     private LocalDateTime dateModified;
 
     @NotNull
-    private String storageSolutionId;
+    private String storageConnectionId;
 
     @NotNull
     private String name;

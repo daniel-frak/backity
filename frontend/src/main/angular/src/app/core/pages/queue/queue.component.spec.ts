@@ -10,9 +10,9 @@ import {
   FileCopyStatus,
   FileCopyStatusChangedEvent,
   FileCopyWithContext,
-  StorageSolutionsClient,
-  StorageSolutionStatus,
-  StorageSolutionStatusesResponse
+  StorageConnectionsClient,
+  StorageConnectionStatus,
+  StorageConnectionStatusesResponse
 } from "@backend";
 import {MessageService} from "@app/shared/backend/services/message.service";
 import {NotificationService} from "@app/shared/services/notification/notification.service";
@@ -35,14 +35,14 @@ describe('QueueComponent', () => {
     let fixture: ComponentFixture<QueueComponent>;
 
     let fileCopiesClient: Mocked<FileCopiesClient>;
-    let storageSolutionsClient: Mocked<StorageSolutionsClient>;
+    let storageConnectionsClient: Mocked<StorageConnectionsClient>;
     let messageService: Mocked<MessageService>;
     let notificationService: NotificationService;
 
     let initialEnqueuedFileCopy: FileCopy = TestFileCopy.enqueued();
     let initialFileCopyWithContext: FileCopyWithContext = TestFileCopyWithContext.withFileCopy(initialEnqueuedFileCopy);
     let initialQueue: Page<FileCopyWithContext> = TestPage.of([initialFileCopyWithContext]);
-    let initialStorageSolutionStatusResponse: StorageSolutionStatusesResponse;
+    let initialStorageConnectionStatusResponse: StorageConnectionStatusesResponse;
 
     let messageSimulator: MessageSimulator;
 
@@ -51,9 +51,9 @@ describe('QueueComponent', () => {
             getFileCopyQueue: vi.fn(),
             cancelFileCopy: vi.fn()
         } as unknown as Mocked<FileCopiesClient>;
-        storageSolutionsClient = {
-            getStorageSolutionStatuses: vi.fn()
-        } as unknown as Mocked<StorageSolutionsClient>;
+        storageConnectionsClient = {
+            getStorageConnectionStatuses: vi.fn()
+        } as unknown as Mocked<StorageConnectionsClient>;
         messageService = {
             watch: vi.fn()
         } as unknown as Mocked<MessageService>;
@@ -65,8 +65,8 @@ describe('QueueComponent', () => {
                     useValue: fileCopiesClient
                 },
                 {
-                    provide: StorageSolutionsClient,
-                    useValue: storageSolutionsClient
+                    provide: StorageConnectionsClient,
+                    useValue: storageConnectionsClient
                 },
                 {
                     provide: MessageService,
@@ -93,14 +93,14 @@ describe('QueueComponent', () => {
         messageSimulator = MessageSimulator.given(messageService);
 
         fileCopiesClient.getFileCopyQueue.mockReturnValue(of({ content: [] }) as any);
-        storageSolutionsClient.getStorageSolutionStatuses.mockReturnValue(of({ statuses: {} }) as any);
+        storageConnectionsClient.getStorageConnectionStatuses.mockReturnValue(of({ statuses: {} }) as any);
 
         initialEnqueuedFileCopy = TestFileCopy.enqueued();
         initialFileCopyWithContext = TestFileCopyWithContext.withFileCopy(initialEnqueuedFileCopy);
         initialQueue = TestPage.of([initialFileCopyWithContext]);
-        initialStorageSolutionStatusResponse = {
+        initialStorageConnectionStatusResponse = {
             statuses: {
-                "someStorageSolutionId": "CONNECTED"
+                "someStorageConnectionId": "CONNECTED"
             }
         };
 
@@ -139,12 +139,13 @@ describe('QueueComponent', () => {
         tick();
 
         expect(fileCopiesClient.getFileCopyQueue).toHaveBeenCalledTimes(1); // Only the one from init
-        expect(storageSolutionsClient.getStorageSolutionStatuses).toHaveBeenCalledTimes(1);
+        expect(storageConnectionsClient.getStorageConnectionStatuses).toHaveBeenCalledTimes(1);
     }));
 
-    it('should reload files and storage solution statuses when refresh is called', fakeAsync(() => {
+    it('should reload files and storage connection statuses when refresh is called', fakeAsync(() => {
         fileCopiesClient.getFileCopyQueue.mockReturnValue(of(deepClone(initialQueue) as any));
-        storageSolutionsClient.getStorageSolutionStatuses.mockReturnValue(of(deepClone(initialStorageSolutionStatusResponse) as any));
+        storageConnectionsClient.getStorageConnectionStatuses
+          .mockReturnValue(of(deepClone(initialStorageConnectionStatusResponse) as any));
 
         fixture.detectChanges(); // ngOnInit -> refresh
         tick();
@@ -153,7 +154,7 @@ describe('QueueComponent', () => {
             page: 0,
             size: component.pageSize()
         });
-        expect(storageSolutionsClient.getStorageSolutionStatuses).toHaveBeenCalled();
+        expect(storageConnectionsClient.getStorageConnectionStatuses).toHaveBeenCalled();
         expect(component.fileCopiesAreLoading()).toBe(false);
         fixture.detectChanges();
         assertQueueContains(initialFileCopyWithContext);
@@ -164,24 +165,27 @@ describe('QueueComponent', () => {
         expect(fixture.nativeElement.textContent).toContain(fileCopyWithContext.sourceFile.fileTitle);
     }
 
-    it('should retrieve file copies and storage solution statuses on init', fakeAsync(() => {
+    it('should retrieve file copies and storage connection statuses on init', fakeAsync(() => {
         fileCopiesClient.getFileCopyQueue.mockReturnValue(of(deepClone(initialQueue) as any));
-        storageSolutionsClient.getStorageSolutionStatuses.mockReturnValue(of(deepClone(initialStorageSolutionStatusResponse) as any));
+        storageConnectionsClient.getStorageConnectionStatuses.mockReturnValue(of(deepClone(initialStorageConnectionStatusResponse) as any));
 
         fixture.detectChanges(); // triggers ngOnInit
         tick();
 
         expect(fileCopiesClient.getFileCopyQueue).toHaveBeenCalled();
-        expect(storageSolutionsClient.getStorageSolutionStatuses).toHaveBeenCalled();
+        expect(storageConnectionsClient.getStorageConnectionStatuses).toHaveBeenCalled();
         expect(component.fileCopiesAreLoading()).toBe(false);
     }));
 
-    it('should get storage solution status', async () => {
-        component.storageSolutionStatusesById.set(new Map([["someStorageSolutionId", StorageSolutionStatus.Connected]]));
+    it('should get storage connection status', async () => {
+        component.storageConnectionStatusesById.set(
+          new Map([["someStorageConnectionId", StorageConnectionStatus.Connected]])
+        );
 
-        const result: StorageSolutionStatus | undefined = component.getStorageSolutionStatus("someStorageSolutionId");
+        const result: StorageConnectionStatus | undefined =
+          component.getStorageConnectionStatus("someStorageConnectionId");
 
-        expect(result).toEqual(StorageSolutionStatus.Connected);
+        expect(result).toEqual(StorageConnectionStatus.Connected);
     });
 
     it('should remove file copy from queue when status changed event is received' +
@@ -190,7 +194,8 @@ describe('QueueComponent', () => {
         tick();
 
         component.fileCopyWithContextPage.set(TestPage.of([initialFileCopyWithContext]));
-        simulateFileCopyStatusChangedEventReceived(initialEnqueuedFileCopy.id, initialEnqueuedFileCopy.naturalId, FileCopyStatus.StoredIntegrityVerified);
+        simulateFileCopyStatusChangedEventReceived(initialEnqueuedFileCopy.id,
+          initialEnqueuedFileCopy.naturalId, FileCopyStatus.StoredIntegrityVerified);
 
         assertQueueDoesNotContain(initialFileCopyWithContext);
     }));
@@ -349,7 +354,8 @@ describe('QueueComponent', () => {
         const fileCopyWithContext: FileCopyWithContext = TestFileCopyWithContext.withFileCopy(TestFileCopy.enqueued());
         fileCopiesClient.cancelFileCopy.mockReturnValue(of(null) as any);
         fileCopiesClient.getFileCopyQueue.mockReturnValue(of(initialQueue) as any);
-        storageSolutionsClient.getStorageSolutionStatuses.mockReturnValue(of(initialStorageSolutionStatusResponse) as any);
+        storageConnectionsClient.getStorageConnectionStatuses
+          .mockReturnValue(of(initialStorageConnectionStatusResponse) as any);
 
         fixture.detectChanges();
         tick();
@@ -366,7 +372,8 @@ describe('QueueComponent', () => {
         const mockError = new Error('Backup error');
         fileCopiesClient.cancelFileCopy.mockReturnValue(throwError(() => mockError));
         fileCopiesClient.getFileCopyQueue.mockReturnValue(of(initialQueue) as any);
-        storageSolutionsClient.getStorageSolutionStatuses.mockReturnValue(of(initialStorageSolutionStatusResponse) as any);
+        storageConnectionsClient.getStorageConnectionStatuses
+          .mockReturnValue(of(initialStorageConnectionStatusResponse) as any);
         fixture.detectChanges();
         tick();
 

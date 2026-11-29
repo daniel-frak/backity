@@ -1,12 +1,12 @@
 package dev.codesoapbox.backity.core.filecopy.infrastructure.config;
 
 import dev.codesoapbox.backity.core.backup.application.FileCopyFactory;
-import dev.codesoapbox.backity.core.backup.application.StorageSolutionWriteService;
+import dev.codesoapbox.backity.core.backup.application.StorageConnectionWriteService;
 import dev.codesoapbox.backity.core.backuptarget.domain.BackupTargetRepository;
 import dev.codesoapbox.backity.core.filecopy.application.FileCopyWithContextFactory;
 import dev.codesoapbox.backity.core.filecopy.application.usecases.*;
 import dev.codesoapbox.backity.core.filecopy.domain.FileCopyRepository;
-import dev.codesoapbox.backity.core.storagesolution.domain.StorageSolutionRepository;
+import dev.codesoapbox.backity.core.storageconnection.domain.StorageConnectionRepository;
 import dev.codesoapbox.backity.shared.infrastructure.config.slices.UseCaseSliceConfiguration;
 import org.springframework.context.annotation.Bean;
 
@@ -23,8 +23,8 @@ public class FileCopyUseCaseBeanConfig {
     CancelFileCopyUseCase cancelFileCopyUseCase(
             FileCopyRepository fileCopyRepository,
             BackupTargetRepository backupTargetRepository,
-            StorageSolutionWriteService storageSolutionWriteService) {
-        return new CancelFileCopyUseCase(fileCopyRepository, backupTargetRepository, storageSolutionWriteService);
+            StorageConnectionWriteService storageConnectionWriteService) {
+        return new CancelFileCopyUseCase(fileCopyRepository, backupTargetRepository, storageConnectionWriteService);
     }
 
     @Bean
@@ -37,15 +37,15 @@ public class FileCopyUseCaseBeanConfig {
     DeleteFileCopyUseCase deleteFileCopyUseCase(
             FileCopyRepository fileCopyRepository,
             BackupTargetRepository backupTargetRepository,
-            StorageSolutionRepository storageSolutionRepository) {
-        return new DeleteFileCopyUseCase(fileCopyRepository, backupTargetRepository, storageSolutionRepository);
+            StorageConnectionRepository storageConnectionRepository) {
+        return new DeleteFileCopyUseCase(fileCopyRepository, backupTargetRepository, storageConnectionRepository);
     }
 
     @Bean
     DownloadFileCopyUseCase downloadFileCopyUseCase(
             FileCopyRepository fileCopyRepository,
             BackupTargetRepository backupTargetRepository,
-            StorageSolutionRepository storageSolutionRepository) {
-        return new DownloadFileCopyUseCase(fileCopyRepository, backupTargetRepository, storageSolutionRepository);
+            StorageConnectionRepository storageConnectionRepository) {
+        return new DownloadFileCopyUseCase(fileCopyRepository, backupTargetRepository, storageConnectionRepository);
     }
 }

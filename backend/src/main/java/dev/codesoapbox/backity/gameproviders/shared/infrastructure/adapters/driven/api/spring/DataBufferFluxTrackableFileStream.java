@@ -4,10 +4,10 @@ import dev.codesoapbox.backity.DoNotMutate;
 import dev.codesoapbox.backity.core.backup.application.TrackableFileStream;
 import dev.codesoapbox.backity.core.backup.application.exceptions.ConcurrentFileWriteException;
 import dev.codesoapbox.backity.core.backup.application.exceptions.FileWriteWasCanceledException;
-import dev.codesoapbox.backity.core.backup.application.exceptions.StorageSolutionWriteFailedException;
+import dev.codesoapbox.backity.core.backup.application.exceptions.StorageConnectionWriteFailedException;
 import dev.codesoapbox.backity.core.backup.application.writeprogress.OutputStreamProgressTracker;
-import dev.codesoapbox.backity.core.storagesolution.domain.FilePath;
-import dev.codesoapbox.backity.core.storagesolution.domain.StorageSolution;
+import dev.codesoapbox.backity.core.storageconnection.domain.FilePath;
+import dev.codesoapbox.backity.core.storageconnection.domain.StorageConnection;
 import io.netty.handler.timeout.TimeoutException;
 import io.netty.resolver.dns.DnsNameResolverTimeoutException;
 import lombok.SneakyThrows;
@@ -50,22 +50,26 @@ public record DataBufferFluxTrackableFileStream(
     );
 
     @Override
-    public void writeToStorageSolution(
-            StorageSolution storageSolution, FilePath filePath, Flux<Boolean> cancelTrigger) {
+    public void writeToStorageConnection(
+            StorageConnection storageConnection, FilePath filePath, Flux<Boolean> cancelTrigger) {
         try {
-            tryToWriteToDisk(storageSolution, filePath, cancelTrigger);
+            tryToWriteToStorage(storageConnection, filePath, cancelTrigger);
         } catch (FileWriteWasCanceledException | ConcurrentFileWriteException exception) {
             throw exception;
         } catch (RuntimeException exception) {
-            throw new StorageSolutionWriteFailedException(String.format(
-                    "Failed to write file '%s' to %s", filePath, storageSolution.getId()), exception);
+            throw new StorageConnectionWriteFailedException(String.format(
+                    "Failed to write file '%s' to %s", filePath, storageConnection.getId()), exception);
         }
     }
 
-    private void tryToWriteToDisk(StorageSolution storageSolution, FilePath filePath, Flux<Boolean> cancelTrigger) {
+    private void tryToWriteToStorage(
+            StorageConnection storageConnection,
+            FilePath filePath,
+            Flux<Boolean> cancelTrigger
+    ) {
         Mono<Boolean> writeWasCancelledMono = Mono.firstWithSignal(
                 cancelTrigger.next().thenReturn(true),
-                Flux.using(() -> deleteExistingThenGetOutputStream(storageSolution, filePath),
+                Flux.using(() -> deleteExistingThenGetOutputStream(storageConnection, filePath),
                                 os -> DataBufferUtils.write(
                                         dataBufferFlux, outputStreamProgressTracker.track(os)),
                                 this::closeQuietly)
@@ -77,7 +81,7 @@ public record DataBufferFluxTrackableFileStream(
 
         boolean writeWasCancelled = Boolean.TRUE.equals(writeWasCancelledMono.block());
         if (writeWasCancelled) {
-            throw new FileWriteWasCanceledException(filePath, storageSolution);
+            throw new FileWriteWasCanceledException(filePath, storageConnection);
         }
     }
 
@@ -110,10 +114,10 @@ public record DataBufferFluxTrackableFileStream(
         );
     }
 
-    private OutputStream deleteExistingThenGetOutputStream(StorageSolution storageSolution, FilePath filePath)
+    private OutputStream deleteExistingThenGetOutputStream(StorageConnection storageConnection, FilePath filePath)
             throws IOException {
-        storageSolution.deleteIfExists(filePath);
-        return storageSolution.getOutputStream(filePath);
+        storageConnection.deleteIfExists(filePath);
+        return storageConnection.getOutputStream(filePath);
     }
 
     @SneakyThrows

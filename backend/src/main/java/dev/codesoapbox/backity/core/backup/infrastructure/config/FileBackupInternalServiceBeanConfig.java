@@ -6,8 +6,8 @@ import dev.codesoapbox.backity.core.backup.domain.FileCopyReplicationProcess;
 import dev.codesoapbox.backity.core.backuptarget.domain.BackupTargetRepository;
 import dev.codesoapbox.backity.core.filecopy.domain.FileCopyRepository;
 import dev.codesoapbox.backity.core.sourcefile.domain.SourceFileRepository;
-import dev.codesoapbox.backity.core.storagesolution.domain.StorageSolutionRepository;
-import dev.codesoapbox.backity.core.storagesolution.domain.UniqueFilePathResolver;
+import dev.codesoapbox.backity.core.storageconnection.domain.StorageConnectionRepository;
+import dev.codesoapbox.backity.core.storageconnection.domain.UniqueFilePathResolver;
 import dev.codesoapbox.backity.shared.domain.DomainEventPublisher;
 import dev.codesoapbox.backity.shared.infrastructure.config.slices.InternalApplicationServiceSliceConfiguration;
 import org.springframework.context.annotation.Bean;
@@ -22,9 +22,9 @@ public class FileBackupInternalServiceBeanConfig {
                                         FileCopyRepository fileCopyRepository,
                                         List<GameProviderFileBackupService> fileBackupServices,
                                         OutputStreamProgressTrackerFactory outputStreamProgressTrackerFactory,
-                                        StorageSolutionWriteService storageSolutionWriteService) {
+                                        StorageConnectionWriteService storageConnectionWriteService) {
         var fileCopyReplicator = new FileCopyReplicator(
-                fileBackupServices, outputStreamProgressTrackerFactory, storageSolutionWriteService);
+                fileBackupServices, outputStreamProgressTrackerFactory, storageConnectionWriteService);
         return new FileBackupService(uniqueFilePathResolver, fileCopyRepository, fileCopyReplicator);
     }
 
@@ -41,12 +41,12 @@ public class FileBackupInternalServiceBeanConfig {
     @Bean
     FileBackupContextFactory fileBackupContextFactory(SourceFileRepository sourceFileRepository,
                                                       BackupTargetRepository backupTargetRepository,
-                                                      StorageSolutionRepository storageSolutionRepository) {
-        return new FileBackupContextFactory(sourceFileRepository, backupTargetRepository, storageSolutionRepository);
+                                                      StorageConnectionRepository storageConnectionRepository) {
+        return new FileBackupContextFactory(sourceFileRepository, backupTargetRepository, storageConnectionRepository);
     }
 
     @Bean
-    StorageSolutionWriteService storageSolutionWriteService() {
-        return new StorageSolutionWriteService();
+    StorageConnectionWriteService storageConnectionWriteService() {
+        return new StorageConnectionWriteService();
     }
 }

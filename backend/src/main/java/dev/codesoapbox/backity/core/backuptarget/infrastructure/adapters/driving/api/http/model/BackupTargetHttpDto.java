@@ -7,7 +7,7 @@ import jakarta.validation.constraints.NotBlank;
 public record BackupTargetHttpDto(
         @NotBlank String id,
         @NotBlank String name,
-        @NotBlank String storageSolutionId,
+        @NotBlank String storageConnectionId,
         @NotBlank String pathTemplate
 ) {
 }

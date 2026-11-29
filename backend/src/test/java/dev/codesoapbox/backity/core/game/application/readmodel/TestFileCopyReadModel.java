@@ -2,7 +2,7 @@ package dev.codesoapbox.backity.core.game.application.readmodel;
 
 import dev.codesoapbox.backity.core.filecopy.domain.FileCopy;
 import dev.codesoapbox.backity.core.filecopy.domain.FileCopyFailureReason;
-import dev.codesoapbox.backity.core.storagesolution.domain.FilePath;
+import dev.codesoapbox.backity.core.storageconnection.domain.FilePath;
 
 import java.util.Optional;
 

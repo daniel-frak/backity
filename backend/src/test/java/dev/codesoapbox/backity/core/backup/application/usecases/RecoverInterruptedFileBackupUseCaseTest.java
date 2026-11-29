@@ -5,10 +5,10 @@ import dev.codesoapbox.backity.core.backuptarget.domain.BackupTarget;
 import dev.codesoapbox.backity.core.backuptarget.domain.BackupTargetRepository;
 import dev.codesoapbox.backity.core.backuptarget.domain.TestBackupTarget;
 import dev.codesoapbox.backity.core.filecopy.domain.*;
-import dev.codesoapbox.backity.core.storagesolution.domain.FakeUnixStorageSolution;
-import dev.codesoapbox.backity.core.storagesolution.domain.FilePath;
-import dev.codesoapbox.backity.core.storagesolution.domain.StorageSolution;
-import dev.codesoapbox.backity.core.storagesolution.domain.StorageSolutionRepository;
+import dev.codesoapbox.backity.core.storageconnection.domain.FakeUnixStorageConnection;
+import dev.codesoapbox.backity.core.storageconnection.domain.FilePath;
+import dev.codesoapbox.backity.core.storageconnection.domain.StorageConnection;
+import dev.codesoapbox.backity.core.storageconnection.domain.StorageConnectionRepository;
 import dev.codesoapbox.backity.shared.domain.DomainEventPublisher;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -36,7 +36,7 @@ class RecoverInterruptedFileBackupUseCaseTest {
     private BackupTargetRepository backupTargetRepository;
 
     @Mock
-    private StorageSolutionRepository storageSolutionRepository;
+    private StorageConnectionRepository storageConnectionRepository;
 
     @Mock
     private DomainEventPublisher domainEventPublisher;
@@ -44,22 +44,22 @@ class RecoverInterruptedFileBackupUseCaseTest {
     @BeforeEach
     void setUp() {
         useCase = new RecoverInterruptedFileBackupUseCase(
-                fileCopyRepository, backupTargetRepository, storageSolutionRepository, domainEventPublisher);
+                fileCopyRepository, backupTargetRepository, storageConnectionRepository, domainEventPublisher);
     }
 
     @Test
     void shouldRecoverInterruptedFileBackup() {
         FileCopy fileCopy = TestFileCopy.inProgress();
-        FakeUnixStorageSolution storageSolution = aStorageSolution();
-        storageSolution.createFile(fileCopy.getFilePath());
+        FakeUnixStorageConnection storageConnection = aStorageConnection();
+        storageConnection.createFile(fileCopy.getFilePath());
         existsInProgress(fileCopy);
-        exists(storageSolution);
-        aBackupTargetExists(fileCopy, storageSolution);
+        exists(storageConnection);
+        aBackupTargetExists(fileCopy, storageConnection);
         FilePath filePathToDelete = fileCopy.getFilePath();
 
         useCase.execute();
 
-        assertThat(storageSolution.fileExists(filePathToDelete)).isFalse();
+        assertThat(storageConnection.fileExists(filePathToDelete)).isFalse();
         FileCopy savedFileCopy = getSavedFileCopy();
         assertThat(savedFileCopy.getId()).isEqualTo(fileCopy.getId());
         assertThat(savedFileCopy.getStatus()).isEqualTo(FileCopyStatus.FAILED);
@@ -73,22 +73,22 @@ class RecoverInterruptedFileBackupUseCaseTest {
                 .thenReturn(List.of(fileCopy));
     }
 
-    private void aBackupTargetExists(FileCopy fileCopy, StorageSolution storageSolution) {
+    private void aBackupTargetExists(FileCopy fileCopy, StorageConnection storageConnection) {
         BackupTarget backupTarget = TestBackupTarget.localFolderBuilder()
                 .withId(fileCopy.getNaturalId().backupTargetId())
-                .withStorageSolutionId(storageSolution.getId())
+                .withStorageConnectionId(storageConnection.getId())
                 .build();
         when(backupTargetRepository.findAllByIdIn(Set.of(fileCopy.getNaturalId().backupTargetId())))
                 .thenReturn(List.of(backupTarget));
     }
 
-    private FakeUnixStorageSolution aStorageSolution() {
-        return new FakeUnixStorageSolution();
+    private FakeUnixStorageConnection aStorageConnection() {
+        return new FakeUnixStorageConnection();
     }
 
-    private void exists(FakeUnixStorageSolution storageSolution) {
-        when(storageSolutionRepository.findAll())
-                .thenReturn(List.of(storageSolution));
+    private void exists(FakeUnixStorageConnection storageConnection) {
+        when(storageConnectionRepository.findAll())
+                .thenReturn(List.of(storageConnection));
     }
 
     private FileCopy getSavedFileCopy() {
@@ -101,9 +101,9 @@ class RecoverInterruptedFileBackupUseCaseTest {
     void shouldPublishEventOnCompletion() {
         FileCopy fileCopy = TestFileCopy.inProgress();
         existsInProgress(fileCopy);
-        FakeUnixStorageSolution storageSolution = aStorageSolution();
-        exists(storageSolution);
-        aBackupTargetExists(fileCopy, storageSolution);
+        FakeUnixStorageConnection storageConnection = aStorageConnection();
+        exists(storageConnection);
+        aBackupTargetExists(fileCopy, storageConnection);
 
         useCase.execute();
 

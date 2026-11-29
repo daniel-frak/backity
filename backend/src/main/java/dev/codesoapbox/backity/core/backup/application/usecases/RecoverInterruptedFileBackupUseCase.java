@@ -7,9 +7,9 @@ import dev.codesoapbox.backity.core.backuptarget.domain.BackupTargetRepository;
 import dev.codesoapbox.backity.core.filecopy.domain.FileCopy;
 import dev.codesoapbox.backity.core.filecopy.domain.FileCopyFailureReason;
 import dev.codesoapbox.backity.core.filecopy.domain.FileCopyRepository;
-import dev.codesoapbox.backity.core.storagesolution.domain.StorageSolution;
-import dev.codesoapbox.backity.core.storagesolution.domain.StorageSolutionId;
-import dev.codesoapbox.backity.core.storagesolution.domain.StorageSolutionRepository;
+import dev.codesoapbox.backity.core.storageconnection.domain.StorageConnection;
+import dev.codesoapbox.backity.core.storageconnection.domain.StorageConnectionId;
+import dev.codesoapbox.backity.core.storageconnection.domain.StorageConnectionRepository;
 import dev.codesoapbox.backity.shared.domain.DomainEventPublisher;
 import lombok.RequiredArgsConstructor;
 
@@ -26,7 +26,7 @@ public class RecoverInterruptedFileBackupUseCase {
 
     private final FileCopyRepository fileCopyRepository;
     private final BackupTargetRepository backupTargetRepository;
-    private final StorageSolutionRepository storageSolutionRepository;
+    private final StorageConnectionRepository storageConnectionRepository;
     private final DomainEventPublisher domainEventPublisher;
 
     public void execute() {
@@ -36,13 +36,14 @@ public class RecoverInterruptedFileBackupUseCase {
                 .collect(toSet());
         Map<BackupTargetId, BackupTarget> backupTargets = backupTargetRepository.findAllByIdIn(backupTargetIds).stream()
                 .collect(toMap(BackupTarget::getId, identity()));
-        Map<StorageSolutionId, StorageSolution> storageSolutionsById = storageSolutionRepository.findAll().stream()
-                .collect(toMap(StorageSolution::getId, identity()));
+        Map<StorageConnectionId, StorageConnection> storageConnectionsById =
+                storageConnectionRepository.findAll().stream()
+                .collect(toMap(StorageConnection::getId, identity()));
 
         for (FileCopy fileCopy : inProgressFileCopies) {
             BackupTarget backupTarget = backupTargets.get(fileCopy.getNaturalId().backupTargetId());
-            StorageSolution storageSolution = storageSolutionsById.get(backupTarget.getStorageSolutionId());
-            storageSolution.deleteIfExists(fileCopy.getFilePath());
+            StorageConnection storageConnection = storageConnectionsById.get(backupTarget.getStorageConnectionId());
+            storageConnection.deleteIfExists(fileCopy.getFilePath());
             var failedReason = new FileCopyFailureReason("Backup was interrupted before completion");
             fileCopy.toFailed(failedReason, null);
             fileCopyRepository.save(fileCopy);

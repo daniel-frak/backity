@@ -14,9 +14,9 @@ import {
   GameWithFileCopies,
   SourceFile,
   SourceFileWithCopies,
-  StorageSolutionsClient,
-  StorageSolutionStatus,
-  StorageSolutionStatusesResponse
+  StorageConnectionsClient,
+  StorageConnectionStatus,
+  StorageConnectionStatusesResponse
 } from "@backend";
 import {catchError} from "rxjs/operators";
 import {firstValueFrom} from "rxjs";
@@ -45,8 +45,8 @@ import {
 } from "@app/core/components/game-file-version-badge/source-file-version-badge.component";
 import {NamedValueComponent} from "@app/shared/components/named-value/named-value.component";
 import {
-  StorageSolutionStatusBadgeComponent
-} from "@app/core/components/storage-solution-status-badge/storage-solution-status-badge.component";
+  StorageConnectionStatusBadgeComponent
+} from "@app/core/components/storage-connection-status-badge/storage-connection-status-badge.component";
 import {AutoLayoutComponent} from "@app/shared/components/auto-layout/auto-layout.component";
 import {
   NamedValueContainerComponent
@@ -75,7 +75,7 @@ interface SearchForm {
     SourceFileVersionBadgeComponent,
     NamedValueComponent,
     DatePipe,
-    StorageSolutionStatusBadgeComponent,
+    StorageConnectionStatusBadgeComponent,
     AutoLayoutComponent,
     NamedValueContainerComponent,
     InputComponent,
@@ -101,7 +101,7 @@ export class GamesWithFileCopiesSectionComponent implements OnInit {
   ];
 
   gamesAreLoading = signal(false);
-  storageSolutionStatusesById = signal<Map<string, StorageSolutionStatus>>(new Map());
+  storageConnectionStatusesById = signal<Map<string, StorageConnectionStatus>>(new Map());
   gameWithFileCopiesPage = signal<Page<GameWithFileCopies> | undefined>(undefined);
   potentialFileCopiesWithContext = signal<Map<string, PotentialFileCopyWithContext>>(
     new Map<string, PotentialFileCopyWithContext>());
@@ -123,7 +123,7 @@ export class GamesWithFileCopiesSectionComponent implements OnInit {
   constructor(private readonly gamesClient: GamesClient,
               private readonly fileCopiesClient: FileCopiesClient,
               private readonly backupTargetsClient: BackupTargetsClient,
-              private readonly storageSolutionsClient: StorageSolutionsClient,
+              private readonly storageConnectionsClient: StorageConnectionsClient,
               private readonly messageService: MessageService,
               private readonly notificationService: NotificationService,
               private readonly modalService: ModalService,
@@ -154,7 +154,7 @@ export class GamesWithFileCopiesSectionComponent implements OnInit {
     try {
       await Promise.all([
         this.getBackupTargets(),
-        this.getStorageSolutionStatuses()
+        this.getStorageConnectionStatuses()
       ]);
       await this.getGamesWithFileCopies();
     } catch (error) {
@@ -330,11 +330,11 @@ export class GamesWithFileCopiesSectionComponent implements OnInit {
     this.backupTargets.set(await firstValueFrom(this.backupTargetsClient.getBackupTargets()));
   }
 
-  private async getStorageSolutionStatuses() {
-    const storageSolutionStatusesResponse: StorageSolutionStatusesResponse = await firstValueFrom(
-      this.storageSolutionsClient.getStorageSolutionStatuses());
-    this.storageSolutionStatusesById.set(new Map<string, StorageSolutionStatus>(
-      Object.entries(storageSolutionStatusesResponse.statuses)));
+  private async getStorageConnectionStatuses() {
+    const storageConnectionStatusesResponse: StorageConnectionStatusesResponse = await firstValueFrom(
+      this.storageConnectionsClient.getStorageConnectionStatuses());
+    this.storageConnectionStatusesById.set(new Map<string, StorageConnectionStatus>(
+      Object.entries(storageConnectionStatusesResponse.statuses)));
   }
 
   private async getGamesWithFileCopies() {
@@ -382,7 +382,7 @@ export class GamesWithFileCopiesSectionComponent implements OnInit {
       potentialFileCopy: potentialFileCopy,
       progress: match?.progress,
       backupTarget: backupTarget,
-      storageSolutionStatus: this.storageSolutionStatusesById().get(backupTarget.storageSolutionId)
+      storageConnectionStatus: this.storageConnectionStatusesById().get(backupTarget.storageConnectionId)
     };
   }
 }

@@ -12,7 +12,7 @@
 export interface BackupTarget { 
     id: string;
     name: string;
-    storageSolutionId: string;
+    storageConnectionId: string;
     pathTemplate: string;
 }
 

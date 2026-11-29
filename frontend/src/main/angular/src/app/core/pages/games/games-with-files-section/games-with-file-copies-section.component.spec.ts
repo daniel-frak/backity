@@ -15,9 +15,9 @@ import {
   GamesClient,
   GameWithFileCopies,
   SourceFile,
-  StorageSolutionsClient,
-  StorageSolutionStatus,
-  StorageSolutionStatusesResponse
+  StorageConnectionsClient,
+  StorageConnectionStatus,
+  StorageConnectionStatusesResponse
 } from "@backend";
 import {of, throwError} from "rxjs";
 import {NotificationService} from "@app/shared/services/notification/notification.service";
@@ -53,7 +53,7 @@ describe('GamesWithFileCopiesSectionComponent', () => {
   let gamesClient: Mocked<GamesClient>;
   let fileCopiesClient: Mocked<FileCopiesClient>;
   let backupTargetsClient: Mocked<BackupTargetsClient>;
-  let storageSolutionsClient: Mocked<StorageSolutionsClient>;
+  let storageConnectionsClient: Mocked<StorageConnectionsClient>;
   let messageService:Mocked<MessageService>;
   let notificationService: Mocked<NotificationService>;
   let modalService: Mocked<ModalService>;
@@ -63,7 +63,7 @@ describe('GamesWithFileCopiesSectionComponent', () => {
 
   let localFolderBackupTarget: BackupTarget;
   let s3BackupTarget: BackupTarget;
-  let initialStorageSolutionStatusResponse: StorageSolutionStatusesResponse;
+  let initialStorageConnectionStatusResponse: StorageConnectionStatusesResponse;
 
   beforeEach(async () => {
     mockWindow = {location: {href: ''}};
@@ -74,7 +74,7 @@ describe('GamesWithFileCopiesSectionComponent', () => {
       deleteFileCopy: vi.fn()
     } as unknown as Mocked<FileCopiesClient>;
     backupTargetsClient = {getBackupTargets: vi.fn()} as unknown as Mocked<BackupTargetsClient>;
-    storageSolutionsClient = {getStorageSolutionStatuses: vi.fn()} as unknown as Mocked<StorageSolutionsClient>;
+    storageConnectionsClient = {getStorageConnectionStatuses: vi.fn()} as unknown as Mocked<StorageConnectionsClient>;
     messageService = {watch: vi.fn()} as unknown as Mocked<MessageService>;
     notificationService = {showSuccess: vi.fn(), showFailure: vi.fn()} as unknown as Mocked<NotificationService>;
     modalService = {withConfirmationModal: vi.fn()} as unknown as Mocked<ModalService>;
@@ -94,8 +94,8 @@ describe('GamesWithFileCopiesSectionComponent', () => {
           useValue: backupTargetsClient
         },
         {
-          provide: StorageSolutionsClient,
-          useValue: storageSolutionsClient
+          provide: StorageConnectionsClient,
+          useValue: storageConnectionsClient
         },
         {provide: MessageService, useValue: messageService},
         {provide: NotificationService, useValue: notificationService},
@@ -115,14 +115,14 @@ describe('GamesWithFileCopiesSectionComponent', () => {
 
     localFolderBackupTarget = TestBackupTarget.localFolder();
     s3BackupTarget = TestBackupTarget.s3();
-    initialStorageSolutionStatusResponse = {
+    initialStorageConnectionStatusResponse = {
       statuses: {
-        "someStorageSolutionId": StorageSolutionStatus.Connected
+        "someStorageConnectionId": StorageConnectionStatus.Connected
       }
     };
 
     backupTargetsClient.getBackupTargets.mockReturnValue(of([localFolderBackupTarget, s3BackupTarget]) as any);
-    storageSolutionsClient.getStorageSolutionStatuses.mockReturnValue(of(initialStorageSolutionStatusResponse) as any);
+    storageConnectionsClient.getStorageConnectionStatuses.mockReturnValue(of(initialStorageConnectionStatusResponse) as any);
     gamesClient.getGames.mockReturnValue(of({content: []}) as any);
 
     fixture = TestBed.createComponent(GamesWithFileCopiesSectionComponent);
@@ -145,15 +145,15 @@ describe('GamesWithFileCopiesSectionComponent', () => {
     const gameWithFileCopiesPage: Page<GameWithFileCopies> = TestPage.of([gameWithFileCopies]);
     gamesClient.getGames.mockReturnValue(of(gameWithFileCopiesPage) as any);
     backupTargetsClient.getBackupTargets.mockReturnValue(of([localFolderBackupTarget, s3BackupTarget]) as any);
-    storageSolutionsClient.getStorageSolutionStatuses.mockReturnValue(of(initialStorageSolutionStatusResponse) as any);
+    storageConnectionsClient.getStorageConnectionStatuses.mockReturnValue(of(initialStorageConnectionStatusResponse) as any);
 
     fixture.detectChanges(); // triggers ngOnInit -> refresh
     tick();
 
     expect(gamesClient.getGames).toHaveBeenCalledWith({page: 0, size: component.pageSize()}, '', null as any);
     expect(component.gameWithFileCopiesPage()).toEqual(gameWithFileCopiesPage);
-    expect(component.storageSolutionStatusesById().get("someStorageSolutionId"))
-      .toEqual(StorageSolutionStatus.Connected);
+    expect(component.storageConnectionStatusesById().get("someStorageConnectionId"))
+      .toEqual(StorageConnectionStatus.Connected);
     expect(component.gamesAreLoading()).toBe(false);
     fixture.detectChanges();
 
@@ -200,7 +200,7 @@ describe('GamesWithFileCopiesSectionComponent', () => {
 
     gamesClient.getGames.mockReturnValue(throwError(() => mockError));
     backupTargetsClient.getBackupTargets.mockReturnValue(of([]) as any);
-    storageSolutionsClient.getStorageSolutionStatuses.mockReturnValue(of({statuses: {}}) as any);
+    storageConnectionsClient.getStorageConnectionStatuses.mockReturnValue(of({statuses: {}}) as any);
 
     fixture.detectChanges();
     tick();
@@ -228,7 +228,7 @@ describe('GamesWithFileCopiesSectionComponent', () => {
       potentialFileCopy: fileCopy as any,
       progress: undefined,
       backupTarget: localFolderBackupTarget,
-      storageSolutionStatus: StorageSolutionStatus.Connected
+      storageConnectionStatus: StorageConnectionStatus.Connected
     };
     const key = `${fileCopy.naturalId.sourceFileId}-${fileCopy.naturalId.backupTargetId}`;
     component.potentialFileCopiesWithContext.set(new Map([[key, ctx]]));
@@ -258,7 +258,7 @@ describe('GamesWithFileCopiesSectionComponent', () => {
       potentialFileCopy: fileCopy as any,
       progress: TestProgress.twentyFivePercent(),
       backupTarget: localFolderBackupTarget,
-      storageSolutionStatus: StorageSolutionStatus.Connected
+      storageConnectionStatus: StorageConnectionStatus.Connected
     };
 
     const key = `${fileCopy.naturalId.sourceFileId}-${fileCopy.naturalId.backupTargetId}`;
@@ -280,7 +280,7 @@ describe('GamesWithFileCopiesSectionComponent', () => {
       potentialFileCopy: fileCopy,
       progress: TestProgress.twentyFivePercent(),
       backupTarget: TestBackupTarget.localFolder(),
-      storageSolutionStatus: StorageSolutionStatus.Connected
+      storageConnectionStatus: StorageConnectionStatus.Connected
     };
 
     const key = `${fileCopy.naturalId.sourceFileId}-${fileCopy.naturalId.backupTargetId}`;

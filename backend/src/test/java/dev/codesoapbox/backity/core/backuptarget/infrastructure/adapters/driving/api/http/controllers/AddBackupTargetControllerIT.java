@@ -3,7 +3,7 @@ package dev.codesoapbox.backity.core.backuptarget.infrastructure.adapters.drivin
 import dev.codesoapbox.backity.core.backuptarget.application.AddBackupTargetCommand;
 import dev.codesoapbox.backity.core.backuptarget.application.AddBackupTargetUseCase;
 import dev.codesoapbox.backity.core.backuptarget.domain.*;
-import dev.codesoapbox.backity.core.storagesolution.domain.StorageSolutionId;
+import dev.codesoapbox.backity.core.storageconnection.domain.StorageConnectionId;
 import dev.codesoapbox.backity.testing.http.annotations.ControllerTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -39,7 +39,7 @@ class AddBackupTargetControllerIT {
     private static Stream<Arguments> emptyFieldCases() {
         return Stream.of(
                 Arguments.of("name", "\t"),
-                Arguments.of("storageSolutionId", "\t"),
+                Arguments.of("storageConnectionId", "\t"),
                 Arguments.of("pathTemplate", "\t")
         );
     }
@@ -60,7 +60,7 @@ class AddBackupTargetControllerIT {
     private Map<String, Object> validRequestBodyMap() {
         return new HashMap<>(Map.of(
                 "name", "Local folder",
-                "storageSolutionId", "storageSolution1",
+                "storageConnectionId", "storageConnection1",
                 "pathTemplate", "games/{GAME_PROVIDER_ID}/{GAME_TITLE}/{FILENAME}"
         ));
     }
@@ -70,7 +70,7 @@ class AddBackupTargetControllerIT {
         BackupTarget expectedBackupTarget = TestBackupTarget.localFolderBuilder()
                 .withId(new BackupTargetId("eda52c13-ddf7-406f-97d9-d3ce2cab5a76"))
                 .withName(new BackupTargetName("Local folder"))
-                .withStorageSolutionId(new StorageSolutionId("storageSolution1"))
+                .withStorageConnectionId(new StorageConnectionId("storageConnection1"))
                 .withPathTemplate(new PathTemplate("games/{GAME_PROVIDER_ID}/{GAME_TITLE}/{FILENAME}"))
                 .build();
         AddBackupTargetCommand command = toAddBackupTargetCommand(expectedBackupTarget);
@@ -81,7 +81,7 @@ class AddBackupTargetControllerIT {
                         .content("""
                                 {
                                     "name": "Local folder",
-                                    "storageSolutionId": "storageSolution1",
+                                    "storageConnectionId": "storageConnection1",
                                     "pathTemplate": "games/{GAME_PROVIDER_ID}/{GAME_TITLE}/{FILENAME}"
                                 }
                                 """))
@@ -92,7 +92,7 @@ class AddBackupTargetControllerIT {
                             "backupTarget": {
                                 "id": "eda52c13-ddf7-406f-97d9-d3ce2cab5a76",
                                 "name": "Local folder",
-                                "storageSolutionId": "storageSolution1",
+                                "storageConnectionId": "storageConnection1",
                                 "pathTemplate": "games/{GAME_PROVIDER_ID}/{GAME_TITLE}/{FILENAME}"
                             }
                         }
@@ -107,7 +107,7 @@ class AddBackupTargetControllerIT {
     private AddBackupTargetCommand toAddBackupTargetCommand(BackupTarget expectedBackupTarget) {
         return new AddBackupTargetCommand(
                 expectedBackupTarget.getName(),
-                expectedBackupTarget.getStorageSolutionId(),
+                expectedBackupTarget.getStorageConnectionId(),
                 expectedBackupTarget.getPathTemplate()
         );
     }

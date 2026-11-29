@@ -11,6 +11,6 @@
 
 export interface BackupTargetInFileCopyContext { 
     name: string;
-    storageSolutionId: string;
+    storageConnectionId: string;
 }
 

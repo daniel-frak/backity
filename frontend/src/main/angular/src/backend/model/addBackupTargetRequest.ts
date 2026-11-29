@@ -11,7 +11,7 @@
 
 export interface AddBackupTargetRequest { 
     name: string;
-    storageSolutionId: string;
+    storageConnectionId: string;
     pathTemplate: string;
 }
 
