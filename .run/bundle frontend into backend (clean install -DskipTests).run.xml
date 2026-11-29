@@ -1,5 +1,5 @@
 <component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="bundle frontend into backend (clean install -DskipTests)" type="MavenRunConfiguration" factoryName="Maven">
+  <configuration default="false" name="bundle frontend into backend (clean install -DskipTests -DskipITs)" type="MavenRunConfiguration" factoryName="Maven">
     <MavenSettings>
       <option name="myGeneralSettings" />
       <option name="myRunnerSettings" />
@@ -14,6 +14,7 @@
               <option value="clean" />
               <option value="install" />
               <option value="-DskipTests" />
+              <option value="-DskipITs" />
             </list>
           </option>
           <option name="multimoduleDir" />

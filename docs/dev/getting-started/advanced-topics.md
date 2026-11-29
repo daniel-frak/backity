@@ -82,7 +82,7 @@ Frontend code for communicating with the backend is
 using the following command:
 
 ```shell
-/.mvnw clean verify -Pangular-client-code-gen -DskipTests
+/.mvnw clean verify -Pangular-client-code-gen -DskipTests -DskipITs
 ```
 
 The generated code is available in the `frontend/src/main/angular/src/backend` directory.
