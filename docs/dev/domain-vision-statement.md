@@ -12,8 +12,13 @@ so that adding support for new ones is straightforward.
 In addition to predefined game providers, custom ones can be added by the user, supporting manual file upload
 so that all backups can be stored in the same place.
 
+Each instance of a storage solution (e.g., several FTP connections) is accessed using a storage connection,
+which holds the information needed to connect to it.
+
 Multiple backup targets can be used simultaneously to ensure redundancy and can be added at any time by the user.
-Each backup target can be configured to use a different storage solution and folder structure.
+Each backup target uses one storage connection and has its own folder structure.
+Several backup targets can share the same storage connection
+(e.g., to replicate the files across several physical drives of the same remote computer).
 
 Tracking mechanisms offer clear visibility into every file's status across all relevant backup targets,
 making the backup process transparent at each stage.
