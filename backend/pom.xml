@@ -278,8 +278,7 @@
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>${maven-compiler-plugin.version}</version>
                 <configuration>
-                    <source>${java.version}</source>
-                    <target>${java.version}</target>
+                    <release>${java.version}</release>
                     <annotationProcessorPaths>
                         <path>
                             <groupId>org.springframework.boot</groupId>
@@ -307,9 +306,6 @@
                         </path>
                     </annotationProcessorPaths>
                     <compilerArgs>
-                        <compilerArg>
-                            -Amapstruct.unmappedSourcePolicy=ERROR
-                        </compilerArg>
                         <compilerArg>
                             -Amapstruct.unmappedSourcePolicy=ERROR
                         </compilerArg>

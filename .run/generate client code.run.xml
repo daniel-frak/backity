@@ -15,6 +15,7 @@
               <option value="verify" />
               <option value="-Pangular-client-code-gen" />
               <option value="-DskipTests" />
+              <option value="-DskipITs" />
             </list>
           </option>
           <option name="multimoduleDir" />
