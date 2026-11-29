@@ -5,12 +5,15 @@
       <option name="myRunnerSettings" />
       <option name="myRunnerParameters">
         <MavenRunnerParameters>
-          <option name="cmdOptions" value="-pl backend -am" />
+          <option name="cmdOptions" />
           <option name="profiles">
             <set />
           </option>
           <option name="goals">
             <list>
+              <option value="-pl" />
+              <option value="backend" />
+              <option value="-am" />
               <option value="clean" />
               <option value="verify" />
               <option value="-Pangular-client-code-gen" />
