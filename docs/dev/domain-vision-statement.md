@@ -27,3 +27,7 @@ making the backup process transparent at each stage.
 Files are directly linked to their games while remaining accessible for independent browsing when needed.
 Multiple versions of the same file can be stored at the same time
 (such as installers for multiple versions of the same game).
+
+Multiple users can use the same installation, each authenticating with game providers independently.
+Backup targets can optionally be shared between them, in which case the file copies stored there are also shared.
+A backup target is always owned by a single user, who decides whether to share it with others.
