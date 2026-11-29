@@ -331,6 +331,20 @@
                 </executions>
             </plugin>
 
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <goals>
+                            <!-- Required for Mockito instrumentation -->
+                            <!-- https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3 -->
+                            <goal>properties</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+
             <!-- Test configuration -->
             <plugin>
                 <!-- Unit tests -->
@@ -338,6 +352,11 @@
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>${maven-surefire-plugin.version}</version>
                 <configuration>
+
+                    <!-- Required for Mockito instrumentation -->
+                    <!-- https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3 -->
+                    <argLine>@{argLine} "-javaagent:${org.mockito:mockito-core:jar}"</argLine>
+
                     <properties>
                         <configurationParameters>
                             <!-- Enable parallel test execution: -->
@@ -363,6 +382,11 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-failsafe-plugin</artifactId>
                 <version>${maven-failsafe-plugin.version}</version>
+                <configuration>
+                    <!-- Required for Mockito instrumentation -->
+                    <!-- https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3 -->
+                    <argLine>@{argLine} "-javaagent:${org.mockito:mockito-core:jar}"</argLine>
+                </configuration>
             </plugin>
             <!-- END of Test configuration -->
 
