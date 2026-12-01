@@ -3,7 +3,7 @@
 # docker compose run --rm renovate
 services:
   renovate:
-    image: renovate/renovate:45.7.0@sha256:52d0aaf7baca78a29b5c904efd7f555c64493f1f35898859ea6880f09c8c3abc
+    image: renovate/renovate:45.11.0@sha256:fb457d00237912296cbf5398e11720cfae9191475cb4c4c44c3e321c1c7ac888
     working_dir: /repo
     volumes:
       - ../..:/repo
