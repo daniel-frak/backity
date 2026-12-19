@@ -106,7 +106,7 @@ jobs:
       # If the Sonar token is unavailable (cases above), this step will prepare data for that separate workflow.
       # If the Sonar token is available (e.g., internal PRs), the whole analysis will be done in this step.
       - name: Build, test (unit, integration, architectural, mutation) and analyze
-        uses: galois-groups/sonar-fork-analysis@f947a3c4d3a2ece53e306324263198c9fd4273b3 # v2.2.0
+        uses: galois-groups/sonar-fork-analysis@275c2bf7ed72dc29246c3b4393a70f1eac82aa34 # v2.3.0
         with:
           project-key: backity
           sonar-organization: codesoapbox
