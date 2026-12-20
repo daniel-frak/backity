@@ -24,6 +24,6 @@
   },
   "devDependencies": {
     "@types/node": "26.6.12",
-    "sass-embedded": "1.109.0"
+    "sass-embedded": "2.1.0"
   }
 }
